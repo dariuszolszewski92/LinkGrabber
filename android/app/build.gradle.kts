@@ -73,6 +73,25 @@ android {
     }
 }
 
+// Nazwy plików wydania, neutralne językowo: LinkGrabber-X.Y.Z-android-64bit.apk (nowsze telefony, prawie wszystkie)
+// i LinkGrabber-X.Y.Z-android-32bit.apk (starsze telefony); x86_64 tylko do emulatora.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.outputs.forEach { out ->
+            val abi = out.filters.firstOrNull {
+                it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI
+            }?.identifier
+            val label = when (abi) {
+                "arm64-v8a" -> "64bit"
+                "armeabi-v7a" -> "32bit"
+                else -> abi ?: "universal"
+            }
+            (out as? com.android.build.api.variant.impl.VariantOutputImpl)?.outputFileName
+                ?.set(out.versionName.map { "LinkGrabber-$it-android-$label.apk" })
+        }
+    }
+}
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)

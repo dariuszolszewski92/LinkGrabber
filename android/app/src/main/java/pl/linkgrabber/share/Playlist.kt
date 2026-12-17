@@ -42,27 +42,39 @@ data class PlTrack(val url: String, val title: String, val duration: Int)
 data class Pl(val title: String, val tracks: List<PlTrack>)
 
 object Playlists {
-    /** Spis utworów playlisty (bez pobierania): yt-dlp --flat-playlist. */
-    suspend fun load(ctx: Context, url: String): Pl = withContext(Dispatchers.IO) {
-        Ytdl.ensure(ctx.applicationContext)
-        val req = YoutubeDLRequest(Links.playlistSource(url)).apply {
-            addOption("--flat-playlist")
-            addOption("-J")
-            addOption("--no-warnings")
+    /**
+     * Spis utworów playlisty (bez pobierania): yt-dlp --flat-playlist. Utwory przychodzą na bieżąco
+     * (onTrack, z wątku w tle) – długa playlista albo kanał z tysiącami filmów wczytuje się minutami,
+     * a użytkownik może wybierać od razu. Zwraca liczbę utworów.
+     */
+    suspend fun stream(ctx: Context, url: String, onTitle: (String) -> Unit, onTrack: (PlTrack) -> Unit): Int =
+        withContext(Dispatchers.IO) {
+            Ytdl.ensure(ctx.applicationContext)
+            val req = YoutubeDLRequest(Links.playlistSource(url)).apply {
+                addOption("--flat-playlist")
+                addOption("--lazy-playlist")      // wypisuj utwory od razu, nie dopiero po wczytaniu całej playlisty
+                addOption("--no-warnings")
+                addOption("--print", "%(.{id,title,duration,url,webpage_url,ie_key,playlist_title})j")
+            }
+            var n = 0
+            var titled = false
+            YoutubeDL.getInstance().execute(req, "pl-" + url.hashCode()) { _, _, line ->
+                val e = runCatching { JSONObject(line.trim()) }.getOrNull() ?: return@execute
+                if (!titled) e.optString("playlist_title").takeIf { it.isNotEmpty() && it != "null" }
+                    ?.let { titled = true; onTitle(it) }
+                track(e)?.let { n++; onTrack(it) }
+            }
+            n
         }
-        val o = JSONObject(YoutubeDL.getInstance().execute(req).out)
-        val arr = o.optJSONArray("entries")
-        val tracks = ArrayList<PlTrack>()
-        if (arr != null) for (i in 0 until arr.length()) {
-            val e = arr.optJSONObject(i) ?: continue
-            val id = e.optString("id")
-            var u = e.optString("url").ifEmpty { e.optString("webpage_url") }
-            if (!u.startsWith("http") && e.optString("ie_key") == "Youtube" && id.isNotEmpty())
-                u = "https://www.youtube.com/watch?v=$id"
-            if (!u.startsWith("http")) continue
-            tracks += PlTrack(u, e.optString("title").ifEmpty { u }, e.optDouble("duration", 0.0).toInt())
-        }
-        Pl(o.optString("title"), tracks)
+
+    private fun track(e: JSONObject): PlTrack? {
+        val id = e.optString("id")
+        var u = e.optString("url").ifEmpty { e.optString("webpage_url") }
+        if (!u.startsWith("http") && e.optString("ie_key") == "Youtube" && id.isNotEmpty())
+            u = "https://www.youtube.com/watch?v=$id"
+        if (!u.startsWith("http")) return null
+        val title = e.optString("title").takeIf { it.isNotEmpty() && it != "null" } ?: u
+        return PlTrack(u, title, e.optDouble("duration", 0.0).let { if (it.isNaN()) 0 else it.toInt() })
     }
 }
 
@@ -99,15 +111,23 @@ fun PlaylistAskHost(ask: PlaylistAsk, onPicked: (Int) -> Unit = {}) {
 @Composable
 private fun PlaylistPicker(url: String, kind: String, onDone: (Int) -> Unit) {
     val ctx = LocalContext.current
-    var pl by remember(url) { mutableStateOf<Pl?>(null) }
+    var title by remember(url) { mutableStateOf("") }
+    val tracks = remember(url) { mutableStateListOf<PlTrack>() }
+    var loading by remember(url) { mutableStateOf(true) }
     var failed by remember(url) { mutableStateOf(false) }
     val picked = remember(url) { mutableStateListOf<Int>() }
     LaunchedEffect(url) {
-        runCatching { Playlists.load(ctx, url) }
-            .onSuccess { pl = it; failed = it.tracks.isEmpty() }
-            .onFailure { android.util.Log.w("LinkGrabber", "playlist: $it"); failed = true }
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        val r = runCatching {
+            Playlists.stream(ctx, url, { t -> main.post { title = t } }, { t -> main.post { tracks += t } })
+        }
+        main.post {          // po wszystkich utworach z kolejki
+            loading = false
+            r.exceptionOrNull()?.let { android.util.Log.w("LinkGrabber", "playlist: $it") }
+            failed = tracks.isEmpty()
+        }
     }
-    val p = pl
+    val p = if (tracks.isEmpty()) null else Pl(title, tracks)
     AlertDialog(
         onDismissRequest = { onDone(0) },
         title = {
@@ -125,8 +145,10 @@ private fun PlaylistPicker(url: String, kind: String, onDone: (Int) -> Unit) {
                 }
                 else -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (loading) CircularProgressIndicator(Modifier.padding(end = 8.dp).size(16.dp), strokeWidth = 2.dp)
                         Text(
-                            stringResource(R.string.pl_selected, picked.size, p.tracks.size),
+                            stringResource(if (loading) R.string.pl_selected_loading else R.string.pl_selected,
+                                picked.size, p.tracks.size),
                             Modifier.weight(1f), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         val all = picked.size == p.tracks.size
@@ -161,7 +183,7 @@ private fun PlaylistPicker(url: String, kind: String, onDone: (Int) -> Unit) {
             if (p != null && !failed) Button(
                 onClick = {
                     val sel = picked.sorted().map { p.tracks[it] }
-                    sel.forEach { Jobs.download(ctx, it.url, kind) }
+                    sel.forEach { Jobs.download(ctx, it.url, kind, it.title) }
                     onDone(sel.size)
                 },
                 enabled = picked.isNotEmpty(),

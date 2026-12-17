@@ -438,7 +438,8 @@ namespace eval ttk::theme::sv_dark {
         -rowheight [expr {[font metrics SunValleyBodyFont -linespace] + 3}] \
         -font SunValleyBodyFont
 
-    ttk::style map Treeview -background {selected "#322820"} -foreground "selected $colors(-selfg)"
+    # zaznaczony wiersz wyraźnie widoczny (kolor zaznaczenia motywu)
+    ttk::style map Treeview -background [list selected $colors(-selbg)] -foreground [list selected $colors(-selfg)]
 
     ttk::style element create Treeview.field image $I(card) -border 5 -width 0 -height 0
     

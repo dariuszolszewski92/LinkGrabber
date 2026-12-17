@@ -35,6 +35,9 @@
     <string name="err_login">serwis chwilowo nie pozwala pobrać. Spróbuj później.</string>
     <string name="err_unsupported">tego linku nie da się pobrać.</string>
     <string name="err_network">brak internetu.</string>
+    <string name="variant_new">nowsze telefony (64-bit)</string>
+    <string name="variant_old">starsze telefony (32-bit)</string>
+    <string name="err_broken">link nie działa – strona nie istnieje.</string>
     <string name="err_gone">film jest prywatny albo został usunięty.</string>
     <string name="err_other">spróbuj ponownie za chwilę.</string>
 
@@ -165,7 +168,7 @@
     <string name="clip_in">Zrzut ekranu z komputera jest w schowku</string>
     <string name="clip_out">Zrzut ekranu wysłany na komputer</string>
     <string name="clip_share">Wspólny schowek zrzutów ekranu</string>
-    <string name="clip_share_help">Zrzut ekranu zrobiony na komputerze od razu trafia do schowka telefonu (i do folderu Obrazy/LinkGrabber), a zrzut z telefonu – do schowka na komputerze. Działa w domowym Wi-Fi i przez Twój serwer.</string>
+    <string name="clip_share_help">Zrzut ekranu zrobiony na komputerze od razu trafia do schowka telefonu (i do folderu Obrazy/LinkGrabber), a zrzut z telefonu – do schowka na komputerze (i do folderu „Zrzuty ekranu” w folderze pobierania programu). Działa w domowym Wi-Fi i przez Twój serwer.</string>
     <string name="nav_history">Historia</string>
     <string name="filter_all">Wszystkie</string>
     <string name="filter_pages">Strony</string>
@@ -182,4 +185,5 @@
     <string name="pl_all">Zaznacz wszystko</string>
     <string name="pl_none">Odznacz wszystko</string>
     <string name="pl_download">Pobierz (%1$d)</string>
+    <string name="pl_selected_loading">Wczytuję… zaznaczono %1$d z %2$d</string>
 </resources>

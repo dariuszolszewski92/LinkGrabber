@@ -19,7 +19,11 @@ Requirements: Android 10 or newer; Google Play services for scanning the QR code
 ## Installing
 
 1. Download the APK from [Releases](https://github.com/dariuszolszewski92/LinkGrabber/releases):
-   `…-arm64-v8a…` (about 58 MB) for almost all phones, `…-armeabi-v7a…` for very old 32-bit phones.
+   * `…-android-64bit.apk` (newer phones, about 58 MB) – fits almost every phone, take this one;
+   * `…-android-32bit.apk` (older phones) – only if the first one won't install (the phone says the
+     app isn't compatible). It is for old and very cheap phones with a 32-bit system.
+
+   The app shows which one is installed in **Settings → Version**.
 2. Open the file on the phone (for example *Files → Downloads*).
 3. Android asks for permission to install from this source: **Settings → Allow from this source**, go back and tap
    **Install**.
@@ -109,8 +113,9 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat assembleRelease
 ```
 
-APKs (one per CPU type): `app\build\outputs\apk\release\app-arm64-v8a-release.apk` (phones),
-`app-armeabi-v7a-release.apk` (old 32-bit phones), `app-x86_64-release.apk` (emulator).
+APKs (one per CPU type) in `app\build\outputs\apk\release\`: `LinkGrabber-X.Y.Z-android-64bit.apk`
+(arm64-v8a, almost all phones), `LinkGrabber-X.Y.Z-android-32bit.apk` (armeabi-v7a, old 32-bit phones)
+and `LinkGrabber-X.Y.Z-android-x86_64.apk` (emulator).
 
 Tests (link and QR code parser):
 

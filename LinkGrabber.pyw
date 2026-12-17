@@ -13,6 +13,7 @@ import types
 import time
 import tkinter as tk
 import urllib.request
+from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from tkinter import filedialog, messagebox, ttk
 
@@ -172,6 +173,17 @@ EN = {
     "Zrzut ekranu z telefonu jest w schowku – wklej go (Ctrl+V)": "Screenshot from the phone is on the clipboard – paste it (Ctrl+V)",
     "Zrzut ekranu wysłany na telefon": "Screenshot sent to the phone",
     "Wspólny schowek zrzutów ekranu z telefonem": "Shared screenshot clipboard with the phone",
+    "Wybierz folder, w którym program ma zapisywać pobrane pliki.\nMożesz go później zmienić w Ustawieniach.":
+        "Choose the folder where the program should save downloaded files.\nYou can change it later in Settings.",
+    "Folder na pobrane pliki": "Folder for downloaded files",
+    "Nie wybrano folderu na pobrane pliki – wybierz go w Ustawieniach":
+        "No folder chosen for downloaded files – choose it in Settings",
+    "Zrzut ekranu z telefonu jest w schowku (Ctrl+V) i w folderze „Zrzuty ekranu”":
+        "Screenshot from the phone is on the clipboard (Ctrl+V) and in the “Zrzuty ekranu” folder",
+    "Zrzuty ekranu": "Screenshots",
+    "Z telefonu: schowek (Ctrl+V) i folder „Zrzuty ekranu” w folderze pobierania. Z komputera (Win+Shift+S): telefon, Obrazy/LinkGrabber.":
+        "From the phone: clipboard (Ctrl+V) and the “Zrzuty ekranu” folder in the download folder. "
+        "From the computer (Win+Shift+S): the phone, Pictures/LinkGrabber.",
     # zakładki
     "Pobieranie": "Download",
     "Linki": "Links",
@@ -576,6 +588,9 @@ def set_lang(code):
 
 # ====================================================================== wygląd
 THUMB_W, THUMB_H = 96, 54
+# Najwyżej tyle miniatur naraz w pamięci jako obrazy Tk. Każdy obraz to uchwyty GDI, a Windows daje programowi
+# ok. 10 000 – przy liście z tysiącami pozycji Tk się wywracał. Wiersze bez miniatury dzielą jeden obrazek.
+THUMB_CAP = 800
 CB_W = 34
 DARK = False
 GREEN = "#a64e00"   # kolor „pobrano” – ciepły, bez zieleni
@@ -835,7 +850,7 @@ def compose(thumb, checked):
 DEFAULTS = {
     "clip_share": True,         # wspólny schowek zrzutów ekranu z telefonem
     "phone_seen": 0,            # kiedy aplikacja na telefonie ostatnio się odezwała (przycisk „Synchronizuj”)
-    "folder": os.path.join(os.path.expanduser("~"), "Downloads", "YT"),
+    "folder": "",               # wybiera użytkownik przy pierwszym uruchomieniu (i w Ustawieniach)
     "audio_fmt": "mp3",
     "audio_q": "0",
     "video_q": "1080",
@@ -1116,6 +1131,20 @@ def human_speed(b):
     if b >= 1048576:
         return f"{b / 1048576:.1f} MB/s"
     return f"{b / 1024:.0f} KB/s"
+
+
+def channel_videos(entries):
+    """Kanał YouTube: nowy yt-dlp zwraca zakładki kanału („Videos”, „Shorts”, „Live”) jako zagnieżdżone playlisty,
+    a filmy są dopiero w nich. Zwraca filmy z zakładki „Videos” (albo ze wszystkich, gdy jej nie ma);
+    zwykłą playlistę zostawia bez zmian."""
+    tabs = [e for e in entries if e.get("_type") == "playlist" and e.get("entries") is not None]
+    if not tabs or len(tabs) != len(entries):
+        return entries
+    vids = [t for t in tabs if (t.get("webpage_url") or "").rstrip("/").endswith("/videos")]
+    out = []
+    for tab in vids or tabs:
+        out.extend(e for e in (tab.get("entries") or []) if e)
+    return out
 
 
 def pick_thumb(e):
@@ -1743,6 +1772,8 @@ def phone_file_name(name):
     base, ext = os.path.splitext(name)
     if not base or ext.lower() not in PHONE_UPLOAD_EXT:
         return ""
+    if re.fullmatch(r"(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?", base):   # urządzenia w Windows, nie pliki
+        base = "_" + base
     return base[:150].rstrip(" .") + ext.lower()
 
 
@@ -1836,6 +1867,8 @@ class PhoneLink:
             def upload_target(self, name, url, kind):
                 """Ścieżka pliku z telefonu w folderze pobierania (krótkie filmy – jak przy pobieraniu w programie)."""
                 folder = cfg["folder"]
+                if not folder:
+                    return ""
                 if kind == "video" and cfg.get("shorts", True) and is_short(url):
                     folder = os.path.join(folder, SHORTS_DIR)
                 return os.path.join(folder, name)
@@ -1846,6 +1879,8 @@ class PhoneLink:
                 if not name:
                     return self.send_json({"ok": False, "err": "name"}, 400)
                 path = self.upload_target(name, q.get("url", [""])[0], q.get("kind", [""])[0])
+                if not path:
+                    return self.send_json({"ok": False, "err": "folder"}, 409)
                 try:
                     have = os.path.getsize(path) == int(q.get("size", ["-1"])[0])
                 except (OSError, ValueError):
@@ -1895,6 +1930,8 @@ class PhoneLink:
                     return self.send("Not found", 404, "text/plain; charset=utf-8")
                 try:
                     n = int(self.headers.get("Content-Length") or 0)
+                    if n < 0:               # read(-n) czekałby na koniec połączenia
+                        raise ValueError
                     if n > 8 << 20:
                         return self.send("Too large", 413, "text/plain; charset=utf-8")
                     req = json.loads(self.rfile.read(n).decode("utf-8"))
@@ -1924,6 +1961,8 @@ class PhoneLink:
                 if not name:
                     return self.send_json({"ok": False, "err": "name"}, 400)
                 path = self.upload_target(name, url, kind)
+                if not path:
+                    return self.send_json({"ok": False, "err": "folder"}, 409)
                 try:
                     if os.path.exists(path) and os.path.getsize(path) == n:
                         same = True                     # ten sam plik już jest – odbierz i nic nie zmieniaj
@@ -1971,7 +2010,12 @@ class PhoneLink:
                     return self.hub_post(sub, urllib.parse.parse_qs(self.path.partition("?")[2]))
                 if sub not in ("", "share"):
                     return self.send("Not found", 404, "text/plain; charset=utf-8")
-                n = min(int(self.headers.get("Content-Length") or 0), 16384)
+                try:
+                    n = min(int(self.headers.get("Content-Length") or 0), 16384)
+                except ValueError:
+                    n = -1
+                if n < 0:
+                    return self.send("Bad request", 400, "text/plain; charset=utf-8")
                 raw = self.rfile.read(n).decode("utf-8", "replace")
                 form = urllib.parse.parse_qs(raw)
                 urls = URL_RE.findall(form.get("u", [""])[0])
@@ -1983,10 +2027,17 @@ class PhoneLink:
                 self.send_header("Location", token + "/" + ("?s=bad" if not urls else "?s=ok" if dl else "?s=saved"))
                 self.end_headers()
 
+        class Srv(ThreadingHTTPServer):
+            def handle_error(self, request, client_address):
+                # telefon zgubił zasięg albo przerwał wysyłanie – nic złego
+                if isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
+                    return
+                super().handle_error(request, client_address)
+
         ports = [int(self.cfg.get("phone_port") or 8765)] + list(range(8765, 8785))
         for p in ports:
             try:
-                self.srv = ThreadingHTTPServer(("0.0.0.0", p), H)
+                self.srv = Srv(("0.0.0.0", p), H)
                 break
             except OSError:
                 continue
@@ -2247,7 +2298,12 @@ class RelayClient:
 # ---------------------------------------------------------------- wspólny schowek zrzutów ekranu z telefonem
 # Obraz skopiowany na komputerze (Win+Shift+S, PrtScn) od razu trafia na telefon, a zrzut ekranu zrobiony
 # na telefonie – do schowka Windows (Ctrl+V). W domowym Wi-Fi przez PhoneLink, poza domem przez własny serwer.
-CLIP_DIR = os.path.join(DATA_DIR, "schowek")       # kopie zrzutów z telefonu (ostatnie 30)
+SCREENS_DIR = "Zrzuty ekranu"     # zrzuty z telefonu – podfolder folderu pobierania (jak „Krótkie filmy”)
+
+
+def screens_dir(cfg):
+    """Folder na zrzuty ekranu z telefonu: w folderze pobierania wybranym w Ustawieniach (pliki użytkownika)."""
+    return os.path.join(cfg["folder"], SCREENS_DIR) if cfg.get("folder") else ""
 
 
 def win_clip_seq():
@@ -2376,16 +2432,22 @@ class ClipShare:
                 self.own_seq = win_clip_seq()
         except Exception:
             return
-        try:
-            os.makedirs(CLIP_DIR, exist_ok=True)
+        path = None
+        try:                              # i jako plik – zostaje, aż użytkownik sam go usunie
+            d = screens_dir(self.cfg)
+            if not d:                     # folder pobierania jeszcze niewybrany – zrzut jest tylko w schowku
+                raise OSError("brak folderu")
+            os.makedirs(d, exist_ok=True)
             ext = ".jpg" if data[:2] == b"\xff\xd8" else ".png"
-            with open(os.path.join(CLIP_DIR, time.strftime("telefon %Y-%m-%d %H%M%S") + ext), "wb") as f:
+            base = os.path.join(d, time.strftime("Telefon %Y-%m-%d %H%M%S"))
+            path, n = base + ext, 2
+            while os.path.exists(path):
+                path, n = f"{base} ({n}){ext}", n + 1
+            with open(path, "wb") as f:
                 f.write(data)
-            for old in sorted(glob.glob(os.path.join(CLIP_DIR, "telefon *")))[:-30]:
-                os.remove(old)
         except OSError:
-            pass
-        self.put(("clip_in", None))
+            path = None
+        self.put(("clip_in", path))
 
     def on_phone_poke(self):
         self.dbsync.poke()
@@ -2940,6 +3002,13 @@ class App:
         self.items = {}
         self.imgs = {}
         self.raw = {}
+        self.ph_shared = {}           # wspólne obrazki „bez miniatury” (zaznaczone / nie, motyw)
+        self.thumb_lru = OrderedDict()   # wiersze z własną miniaturą – najstarsze wracają do wspólnego obrazka
+        self.thumb_req = set()        # miniatury w trakcie pobierania
+        self.thumb_vis = set()        # widoczne teraz wiersze
+        self._thumb_job = None
+        self._parents = set()         # playlisty do przeliczenia (raz, po serii zmian)
+        self._parents_job = None
         self.pl_titles = {}
         self.pl_thumbs = {}
         self.pl_src = {}
@@ -3057,6 +3126,8 @@ class App:
         dark_titlebar(self.root)
         if not self.cfg.get("tour_done"):
             self.root.after(600, self.start_tour)
+        elif not self.cfg.get("folder"):
+            self.root.after(500, self.need_folder)
         if not self.ffmpeg:
             self.root.after(300, lambda: messagebox.showwarning("FFmpeg", T(
                 "Nie znaleziono FFmpeg – konwersja do MP3 i łączenie wideo nie zadziała.\n"
@@ -3122,6 +3193,10 @@ class App:
             return
         self.save_list()
         try:
+            self.links.flush()
+        except Exception:
+            pass
+        try:
             if self.tray:
                 self.tray.stop()
         except Exception:
@@ -3181,11 +3256,13 @@ class App:
         def on_scroll(*a):
             sb.set(*a)
             self.place_bars()
+            self.want_thumbs()
         self.tree.configure(yscrollcommand=on_scroll)
         self.tree.pack(side="left", fill="both", expand=True)
         sb.pack(side="right", fill="y")
         self.bars = {}
-        self.tree.bind("<Configure>", lambda e: self.tree.after_idle(self.place_bars), add="+")
+        self.tree.bind("<Configure>", lambda e: (self.tree.after_idle(self.place_bars), self.want_thumbs()), add="+")
+        self.tree.bind("<Map>", lambda e: self.want_thumbs(), add="+")
         self.tree.bind("<Button-1>", self.on_click)
         self.tree.bind("<space>", self.on_space)
         self.tree.bind("<Delete>", lambda e: self.remove_selected())
@@ -3279,7 +3356,7 @@ class App:
         self.v_db = tk.StringVar(value=c["db_dir"] or DATA_DIR)
         self.v_upd = tk.BooleanVar(value=c.get("auto_update", True))
         self.v_plink = tk.BooleanVar(value=c.get("phone_link", False))
-        self.v_clip = tk.BooleanVar(value=c.get("clip_share", True))
+        self.v_clipshare = tk.BooleanVar(value=c.get("clip_share", True))
         self.v_shorts = tk.BooleanVar(value=c.get("shorts", True))
         self.v_loud = tk.BooleanVar(value=c.get("loudnorm", False))
 
@@ -3311,11 +3388,19 @@ class App:
                 ("Dźwięk po zakończeniu pobierania", self.v_sound, self.sound_toggled),
                 ("Ctrl+Alt+D dodaje link ze schowka (w każdym programie)", self.v_hotkey, self.hotkey_toggled),
                 ("Odbieraj linki z telefonu przez Wi-Fi", self.v_plink, self.toggle_phone_link),
-                ("Wspólny schowek zrzutów ekranu z telefonem", self.v_clip, self.save_settings),
+                ("Wspólny schowek zrzutów ekranu z telefonem", self.v_clipshare, self.save_settings),
                 ("Witraż w tle", self.v_witraz, self.toggle_witraz)):
             self.L(ttk.Checkbutton(g, variable=var, command=cmd), text).grid(
                 row=r, column=0, columnspan=2, sticky="w", pady=3)
             r += 1
+            if var is self.v_clipshare:       # gdzie trafiają zrzuty – i przycisk do folderu
+                shots = ttk.Frame(g)
+                shots.grid(row=r, column=0, columnspan=2, sticky="we", padx=(28, 0), pady=(0, 6))
+                self.L(ttk.Button(shots, command=self.open_screens), "Zrzuty ekranu").pack(side="right", padx=(8, 0))
+                self.L(ttk.Label(shots, style="Muted.TLabel", wraplength=330, justify="left"),
+                       "Z telefonu: schowek (Ctrl+V) i folder „Zrzuty ekranu” w folderze pobierania. "
+                       "Z komputera (Win+Shift+S): telefon, Obrazy/LinkGrabber.").pack(side="left", fill="x")
+                r += 1
 
         # --- Baza linków
         db = self.L(ttk.LabelFrame(left, padding=(14, 8), style="Card.TLabelframe"), "Baza linków")
@@ -3430,7 +3515,7 @@ class App:
         c["shorts"] = self.v_shorts.get()
         c["loudnorm"] = self.v_loud.get()
         c["sound"] = self.v_sound.get()
-        c["clip_share"] = self.v_clip.get()
+        c["clip_share"] = self.v_clipshare.get()
         c["hotkey"] = self.v_hotkey.get()
         c["close_to_tray"] = self.v_tray.get()
         c["name_tpl"] = {T(n): k for k, n in self.NAME_TPLS}.get(self.v_tpl.get(), c["name_tpl"])
@@ -3566,7 +3651,7 @@ class App:
         self.witraz.set(self.cfg.get("witraz", True))
         self.tree.tag_configure("done", foreground=GREEN)
         self.tree.tag_configure("err", foreground=RED)
-        for iid in list(self.imgs):
+        for iid in list(self.items) + list(self.pl_titles):
             self.set_img(iid, self.is_checked(iid))
         self.redraw_bars()
 
@@ -3843,6 +3928,8 @@ class App:
         self.tour = None
         self.cfg["tour_done"] = True
         save_cfg(self.cfg)
+        if not self.cfg.get("folder"):         # pierwsze uruchomienie: po przewodniku – wybór folderu
+            self.root.after(300, self.need_folder)
 
     # ---------- wspólne opcje yt-dlp ----------
     def base_opts(self):
@@ -3864,8 +3951,10 @@ class App:
         }
         if self.ffmpeg:
             o["ffmpeg_location"] = self.ffmpeg
-        if self.cfg.get("cookies"):
-            o["cookiesfrombrowser"] = (self.cfg["cookies"],)
+        ck = self.cfg.get("cookies")
+        # Firefox odinstalowany albo bez profilu: bez cookies, zamiast błędu przy każdym linku
+        if ck and (ck != "firefox" or firefox_installed()):
+            o["cookiesfrombrowser"] = (ck,)
         return o
 
     # ---------- wczytywanie linków ----------
@@ -3968,7 +4057,7 @@ class App:
             self.ui_q.put(("info", err))
             return
         if info.get("_type") in ("playlist", "multi_video") or info.get("entries") is not None:
-            entries = [e for e in (info.get("entries") or []) if e]
+            entries = channel_videos([e for e in (info.get("entries") or []) if e])
             pl_title = info.get("title") or T("Playlista")
             want_id = None
             m = re.search(r"[?&]v=([\w-]{11})", url)
@@ -3984,8 +4073,13 @@ class App:
                 it = Item(u, e.get("title"), e.get("id"), e.get("ie_key") or e.get("extractor_key"),
                           e.get("duration"), pick_thumb(e), playlist=pl_title)
                 it.checked = bool(want_id and e.get("id") == want_id)
+                if it.checked:
+                    want_id = None      # miks potrafi mieć ten sam utwór wiele razy
                 it.index = n
                 items.append(it)
+            if not items:           # strona bez filmów (yt-dlp widzi ją jako pustą playlistę)
+                self.ui_q.put(("info", T("Brak materiału do pobrania – link zapisany w zakładce Linki")))
+                return
             pl_thumb = (items[0].thumb if items else None) or pick_thumb(info)
             self.ui_q.put(("playlist", (pl_title, items, pl_thumb, url)))
             self.ui_q.put(("link", {"url": url, "title": pl_title, "thumb": pl_thumb,
@@ -4082,8 +4176,7 @@ class App:
         it.iid = self.tree.insert(parent, "end", text="", values=(it.title, fmt_dur(it.duration), ""))
         self.items[it.iid] = it
         self.refresh_row(it)
-        if it.thumb:
-            self.thumb_pool.submit(self._thumb_worker, it.iid, it.thumb)
+        self.want_thumbs()          # miniatura – gdy wiersz będzie widoczny
 
     def add_playlist(self, title, items, pl_thumb, src, open_=True):
         total = sum(i.duration or 0 for i in items)
@@ -4092,14 +4185,47 @@ class App:
         self.pl_titles[pid] = title
         self.pl_thumbs[pid] = pl_thumb
         self.pl_src[pid] = src
-        if pl_thumb:
-            self.thumb_pool.submit(self._thumb_worker, pid, pl_thumb)
         for it in items:
             self.add_item(it, pid)
         self.update_parent(pid)
         return pid
 
+    def want_thumbs(self):
+        if not self._thumb_job:
+            self._thumb_job = self.root.after(120, self.load_visible_thumbs)
+
+    def visible_rows(self):
+        out, h, y = [], self.tree.winfo_height(), 1
+        while y < h:
+            iid = self.tree.identify_row(y)
+            if not iid:
+                y += 8
+                continue
+            out.append(iid)
+            bb = self.tree.bbox(iid)
+            y = bb[1] + bb[3] + 1 if bb else y + THUMB_H
+        return out
+
+    def load_visible_thumbs(self):
+        """Miniatury tylko dla wierszy na ekranie (lista może mieć tysiące pozycji)."""
+        self._thumb_job = None
+        try:
+            vis = self.visible_rows() if self.root.state() != "withdrawn" else []
+        except tk.TclError:
+            return
+        self.thumb_vis = set(vis)
+        for iid in vis:
+            if iid in self.raw or iid in self.thumb_req:
+                continue
+            url = self.items[iid].thumb if iid in self.items else self.pl_thumbs.get(iid)
+            if url:
+                self.thumb_req.add(iid)
+                self.thumb_pool.submit(self._thumb_worker, iid, url)
+
     def _thumb_worker(self, iid, url):
+        if iid not in self.thumb_vis:      # przewinięte, zanim przyszła kolej – wczyta się, gdy wróci na ekran
+            self.thumb_req.discard(iid)
+            return
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             data = urllib.request.urlopen(req, timeout=15).read()
@@ -4107,7 +4233,7 @@ class App:
             im = im.resize((THUMB_W, THUMB_H), Image.LANCZOS)
             self.ui_q.put(("thumb", (iid, im)))
         except Exception:
-            pass
+            self.thumb_req.discard(iid)
 
     def typical_song_len(self):
         """Typowa (środkowa) długość utworu na liście pobierania – do szacowania, ile się zmieści."""
@@ -4246,15 +4372,55 @@ class App:
         self.set_img(it.iid, it.checked)
         parent = self.tree.parent(it.iid)
         if parent:
-            self.update_parent(parent)
+            self.queue_parent(parent)
         self.dirty()
+
+    def queue_parent(self, pid):
+        """Nagłówek playlisty przeliczany raz po serii zmian – inaczej dodanie albo zaznaczenie
+        tysięcy pozycji przeliczałoby całą playlistę przy każdej z nich."""
+        self._parents.add(pid)
+        if not self._parents_job:
+            self._parents_job = self.root.after_idle(self.flush_parents)
+
+    def flush_parents(self):
+        self._parents_job = None
+        ps, self._parents = self._parents, set()
+        for p in ps:
+            self.update_parent(p)
+
+    def shared_img(self, checked):
+        key = (bool(checked), DARK)
+        if key not in self.ph_shared:
+            self.ph_shared[key] = ImageTk.PhotoImage(compose(None, checked))
+        return self.ph_shared[key]
 
     def set_img(self, iid, checked):
         if not self.tree.exists(iid):
             return
-        ph = ImageTk.PhotoImage(compose(self.raw.get(iid), checked))
+        im = self.raw.get(iid)
+        if im is None:
+            self.imgs.pop(iid, None)
+            self.tree.item(iid, image=self.shared_img(checked))
+            return
+        ph = ImageTk.PhotoImage(compose(im, checked))
         self.imgs[iid] = ph
         self.tree.item(iid, image=ph)
+
+    def set_thumb(self, iid, im):
+        self.thumb_req.discard(iid)
+        if not self.tree.exists(iid):
+            return
+        self.raw[iid] = im
+        self.thumb_lru[iid] = None
+        self.thumb_lru.move_to_end(iid)
+        while len(self.thumb_lru) > THUMB_CAP:
+            old, _ = self.thumb_lru.popitem(last=False)
+            self.raw.pop(old, None)
+            if self.tree.exists(old):
+                self.set_img(old, self.is_checked(old))
+            else:
+                self.imgs.pop(old, None)
+        self.set_img(iid, self.is_checked(iid))
 
     def is_checked(self, iid):
         if iid in self.items:
@@ -4350,6 +4516,8 @@ class App:
         it.token += 1
         self.drop_bar(it.iid)
         self.items.pop(it.iid, None)
+        for d in (self.raw, self.imgs, self.thumb_lru):
+            d.pop(it.iid, None)
 
     def remove_selected(self):
         parents = set()
@@ -4386,8 +4554,38 @@ class App:
         self.update_count()
         self.dirty()
 
+    def need_folder(self):
+        """Folder na pobrane pliki wybiera użytkownik – przy pierwszym uruchomieniu albo przed pierwszym pobraniem."""
+        if self.cfg.get("folder"):
+            return True
+        if time.time() - getattr(self, "_folder_ask", 0) < 3:     # anulowane przed chwilą – nie pytaj w kółko
+            return False
+        if self.hidden:
+            self.show_window()
+        messagebox.showinfo(APP_NAME, T("Wybierz folder, w którym program ma zapisywać pobrane pliki.\n"
+                                        "Możesz go później zmienić w Ustawieniach."), parent=self.root)
+        d = filedialog.askdirectory(title=T("Folder na pobrane pliki"), parent=self.root)
+        self._folder_ask = time.time()
+        if not d:
+            self.info_var.set(T("Nie wybrano folderu na pobrane pliki – wybierz go w Ustawieniach"))
+            return False
+        d = os.path.normpath(d)
+        self.cfg["folder"] = d
+        self.v_folder.set(d)
+        save_cfg(self.cfg)
+        return True
+
     def open_folder(self):
+        if not self.need_folder():
+            return
         d = self.cfg["folder"]
+        os.makedirs(d, exist_ok=True)
+        os.startfile(d)
+
+    def open_screens(self):
+        if not self.need_folder():
+            return
+        d = screens_dir(self.cfg)
         os.makedirs(d, exist_ok=True)
         os.startfile(d)
 
@@ -4643,6 +4841,8 @@ class App:
             self.queue_item(it, kind, self.choice_for(kind))
 
     def queue_item(self, it, kind, choice, section=None, split=False):
+        if not self.need_folder():
+            return
         it.checked = False
         if it.state in ("queued", "running"):
             self.refresh_row(it)
@@ -5077,12 +5277,10 @@ class App:
                     pid = self.add_playlist(title, items, pl_thumb, src)
                     self.info_var.set("")
                     self.update_count()
-                    self.tree.see(pid)
+                    if self.tree.exists(pid):
+                        self.tree.see(pid)
                 elif kind == "thumb":
-                    iid, im = data
-                    if self.tree.exists(iid):
-                        self.raw[iid] = im
-                        self.set_img(iid, self.is_checked(iid))
+                    self.set_thumb(*data)
                 elif kind == "wait":
                     it, token = data
                     if it.token == token and it.state == "queued" and it.iid in self.items:
@@ -5155,7 +5353,8 @@ class App:
                     save_cfg(self.cfg)
                     self.update_sync_btn()
                 elif kind == "clip_in":
-                    self.notify(T("Zrzut ekranu z telefonu jest w schowku – wklej go (Ctrl+V)"), always=True)
+                    self.notify(T("Zrzut ekranu z telefonu jest w schowku (Ctrl+V) i w folderze „Zrzuty ekranu”")
+                                if data else T("Zrzut ekranu z telefonu jest w schowku – wklej go (Ctrl+V)"), always=True)
                 elif kind == "clip_out":
                     if not self.hidden:            # w zasobniku bez dymka przy każdym zrzucie
                         self.info_var.set(T("Zrzut ekranu wysłany na telefon"))
@@ -5652,6 +5851,7 @@ class LinksTab:
         self.tree.bind("<Double-1>", self.on_double)
         self.tree.bind("<Return>", lambda e: self.load())
         self.tree.bind("<Delete>", lambda e: self.remove())
+        self.tree.bind("<Control-a>", lambda e: (self.tree.selection_set(self.tree.get_children()), "break")[1])
         self.tree.bind("<Button-3>", self.on_right)
         self.render()
 
@@ -5749,12 +5949,12 @@ class LinksTab:
             opts["playlistend"] = 60
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(url, download=False)
-            entries = [e for e in (info.get("entries") or []) if e]
+            entries = channel_videos([e for e in (info.get("entries") or []) if e])
             tabs = [e for e in entries if e.get("ie_key") == "YoutubeTab" or "/videos" in (e.get("url") or "")]
             if tabs and len(tabs) == len(entries):
                 tab = next((t for t in tabs if (t.get("url") or "").rstrip("/").endswith("/videos")), tabs[0])
                 info2 = ydl.extract_info(tab["url"], download=False)
-                entries = [e for e in (info2.get("entries") or []) if e]
+                entries = channel_videos([e for e in (info2.get("entries") or []) if e])
         out = []
         for n, e in enumerate(entries, 1):
             u = e.get("webpage_url") or e.get("url")
@@ -5942,10 +6142,24 @@ class LinksTab:
             e = {"url": url, "title": url, "type": urlparse(url).netloc.removeprefix("www."),
                  "thumb": None, "src": "url", "date": self.now()}
         self.data.insert(0, e)
-        self.save()
-        self.render()
+        self.later()
         if e.get("src") == "url":
             self.app.thumb_pool.submit(self._meta, url)
+
+    def later(self):
+        """Zapis i przerysowanie raz po serii zmian (np. setki linków z telefonu naraz) – zamiast po każdej."""
+        if not getattr(self, "_later_job", None):
+            self._later_job = self.app.root.after_idle(self.flush)
+
+    def flush(self):
+        job, self._later_job = getattr(self, "_later_job", None), None
+        if job:
+            try:
+                self.app.root.after_cancel(job)
+            except tk.TclError:
+                pass
+        self.save()
+        self.render()
 
     def _meta(self, url):
         title, thumb = page_meta(url)
@@ -5961,8 +6175,24 @@ class LinksTab:
         if thumb:
             e["thumb"] = thumb
             self.app.thumb_pool.submit(self._fetch, url, thumb, self.thumb_file(url))
+        # tylko ten wiersz – przy tysiącach linków przerysowanie całej listy po każdym tytule blokowało okno
+        if self.tree.exists(url) and not getattr(self, "_later_job", None):
+            self.tree.item(url, values=self.row_values(e))
+            self.save_later()
+        else:
+            self.later()
+
+    def row_values(self, d):
+        title, typ = str(d.get("title") or d["url"]), str(d.get("type") or "")
+        return (title, ("⟳ " + typ) if d["url"] in self.watch else typ, d.get("date", ""))
+
+    def save_later(self):
+        if not getattr(self, "_save_job", None):
+            self._save_job = self.app.root.after(1500, self._save_now)
+
+    def _save_now(self):
+        self._save_job = None
         self.save()
-        self.render()
 
     def add(self, d):
         """Dane z yt-dlp – najdokładniejsze, nadpisują dane ze strony."""
@@ -5992,7 +6222,7 @@ class LinksTab:
             pass
 
     def set_thumb(self, url, path):
-        if self.tree.exists(url):
+        if self.tree.exists(url) and (url in self.imgs or len(self.imgs) < THUMB_CAP):
             self.imgs[url] = ImageTk.PhotoImage(Image.open(path))
             self.tree.item(url, image=self.imgs[url])
 
@@ -6000,20 +6230,27 @@ class LinksTab:
         self.tree.delete(*self.tree.get_children())
         q = self.q.get().lower().strip()
         shown = 0
+        keep = {}                   # miniatury tylko dla najnowszych THUMB_CAP wierszy (limit uchwytów GDI)
         for d in self.data:
-            if q and q not in d["title"].lower() and q not in d["url"].lower() and q not in d["type"].lower():
+            title, typ = str(d.get("title") or d["url"]), str(d.get("type") or "")   # wpis z innego urządzenia może być niepełny
+            if q and q not in title.lower() and q not in d["url"].lower() and q not in typ.lower():
                 continue
-            typ = ("⟳ " + d["type"]) if d["url"] in self.watch else d["type"]
-            self.tree.insert("", "end", iid=d["url"], values=(d["title"], typ, d.get("date", "")))
+            typ = ("⟳ " + typ) if d["url"] in self.watch else typ
+            self.tree.insert("", "end", iid=d["url"], values=(title, typ, d.get("date", "")))
             shown += 1
+            if len(keep) >= THUMB_CAP:
+                continue
             path = self.thumb_file(d["url"])
             if os.path.exists(path):
-                if d["url"] not in self.imgs:
+                ph = self.imgs.get(d["url"])
+                if ph is None:
                     try:
-                        self.imgs[d["url"]] = ImageTk.PhotoImage(Image.open(path))
+                        ph = ImageTk.PhotoImage(Image.open(path))
                     except Exception:
                         continue
-                self.tree.item(d["url"], image=self.imgs[d["url"]])
+                keep[d["url"]] = ph
+                self.tree.item(d["url"], image=ph)
+        self.imgs = keep
         self.cnt.set(f"{shown} / {len(self.data)}" if q else f"{len(self.data)}")
 
     def selected(self):
@@ -7015,6 +7252,7 @@ class HistoryWindow:
         self.tree.bind("<Double-1>", lambda e: self.play())
         self.tree.bind("<Return>", lambda e: self.play())
         self.tree.bind("<Delete>", lambda e: self.remove())
+        self.tree.bind("<Control-a>", lambda e: (self.tree.selection_set(self.tree.get_children()), "break")[1])
         self.tree.bind("<Button-3>", self.on_right)
         top.bind("<Escape>", lambda e: top.destroy())
         self.render()

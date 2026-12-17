@@ -139,9 +139,9 @@ object Jobs {
         Library.update(ctx, id) { if (it.title.isEmpty()) it.copy(title = t) else it }
     }
 
-    fun download(ctx: Context, url: String, kind: String): String {
+    fun download(ctx: Context, url: String, kind: String, title: String = ""): String {
         if (kind == "link") return saveLink(ctx, url)
-        val e = Entry(url = url, kind = kind)
+        val e = Entry(url = url, kind = kind, title = title)     // tytuł z playlisty – widać go od razu
         Library.put(ctx, e)
         val req = OneTimeWorkRequestBuilder<DownloadWorker>()
             .setInputData(workDataOf("id" to e.id))
@@ -265,6 +265,8 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
                 Regex("not a bot|Sign in to confirm|login required|cookies", RegexOption.IGNORE_CASE).containsMatchIn(raw) ->
                     app.getString(R.string.err_login)
                 Regex("Unsupported URL", RegexOption.IGNORE_CASE).containsMatchIn(raw) -> app.getString(R.string.err_unsupported)
+                Regex("HTTP Error 4\\d\\d|Incomplete YouTube ID|Invalid URL", RegexOption.IGNORE_CASE).containsMatchIn(raw) ->
+                    app.getString(R.string.err_broken)
                 Regex("Unable to download|timed out|resolve host|Network", RegexOption.IGNORE_CASE).containsMatchIn(raw) ->
                     app.getString(R.string.err_network)
                 Regex("Private video|Video unavailable|removed|not available", RegexOption.IGNORE_CASE).containsMatchIn(raw) ->
@@ -293,18 +295,24 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         err.lineSequence().map { it.trim() }.lastOrNull { it.startsWith("ERROR") }?.removePrefix("ERROR:")?.trim()?.take(200)
             ?: err.lineSequence().map { it.trim() }.lastOrNull { it.isNotEmpty() }?.take(200) ?: "?"
 
-    /** Plik do MediaStore: muzyka do Music/LinkGrabber, filmy do Movies/LinkGrabber (widać je w galerii i odtwarzaczu). */
+    /** Plik do MediaStore: muzyka do Music/LinkGrabber, filmy do Movies/LinkGrabber (widać je w galerii i odtwarzaczu).
+     *  Link prosto do obrazka albo innego pliku daje taki plik – wtedy Pictures albo Download, bo Android nie wpuści
+     *  obrazka między filmy. */
     private fun publish(f: File, kind: String): android.net.Uri {
         val audio = kind == "audio"
-        val coll = if (audio) MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-                   else MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
         val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase())
             ?: if (audio) "audio/mp4" else "video/mp4"
+        val vol = MediaStore.VOLUME_EXTERNAL_PRIMARY
+        val (coll, folder) = when {
+            mime.startsWith("audio/") -> MediaStore.Audio.Media.getContentUri(vol) to Environment.DIRECTORY_MUSIC
+            mime.startsWith("video/") -> MediaStore.Video.Media.getContentUri(vol) to Environment.DIRECTORY_MOVIES
+            mime.startsWith("image/") -> MediaStore.Images.Media.getContentUri(vol) to Environment.DIRECTORY_PICTURES
+            else -> MediaStore.Downloads.getContentUri(vol) to Environment.DIRECTORY_DOWNLOADS
+        }
         val cv = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, f.name)
             put(MediaStore.MediaColumns.MIME_TYPE, mime)
-            put(MediaStore.MediaColumns.RELATIVE_PATH,
-                (if (audio) Environment.DIRECTORY_MUSIC else Environment.DIRECTORY_MOVIES) + "/LinkGrabber")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, "$folder/LinkGrabber")
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val r = app.contentResolver

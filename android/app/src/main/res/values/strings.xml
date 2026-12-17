@@ -36,6 +36,9 @@
     <string name="err_login">the site won\'t allow it right now. Try later.</string>
     <string name="err_unsupported">this link can\'t be downloaded.</string>
     <string name="err_network">no internet.</string>
+    <string name="variant_new">newer phones (64-bit)</string>
+    <string name="variant_old">older phones (32-bit)</string>
+    <string name="err_broken">the link doesn\'t work – page not found.</string>
     <string name="err_gone">the video is private or was removed.</string>
     <string name="err_other">try again in a moment.</string>
 
@@ -162,7 +165,7 @@
     <string name="clip_in">Screenshot from the computer is on the clipboard</string>
     <string name="clip_out">Screenshot sent to the computer</string>
     <string name="clip_share">Shared screenshot clipboard</string>
-    <string name="clip_share_help">A screenshot taken on the computer goes straight to the phone clipboard (and the Pictures/LinkGrabber folder), and a phone screenshot goes to the computer clipboard. Works on home Wi-Fi and through your server.</string>
+    <string name="clip_share_help">A screenshot taken on the computer goes straight to the phone clipboard (and the Pictures/LinkGrabber folder), and a phone screenshot goes to the computer clipboard (and the “Zrzuty ekranu” folder in the program’s download folder). Works on home Wi-Fi and through your server.</string>
     <string name="nav_history">History</string>
     <string name="filter_all">All</string>
     <string name="filter_pages">Pages</string>
@@ -179,4 +182,5 @@
     <string name="pl_all">Select all</string>
     <string name="pl_none">Clear all</string>
     <string name="pl_download">Download (%1$d)</string>
+    <string name="pl_selected_loading">Loading… %1$d of %2$d selected</string>
 </resources>

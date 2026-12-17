@@ -2,116 +2,104 @@
 
 *Polski · [English](README.en.md)*
 
+Mała aplikacja, która dodaje **LinkGrabbera do menu „Udostępnij”** na telefonie (TikTok, YouTube, Facebook,
+przeglądarka i inne). Działa samodzielnie: pobiera muzykę i filmy prosto na telefon. Jeśli używasz też LinkGrabbera
+na komputerze, aplikacja może wysyłać tam linki i pobrane pliki oraz pokazywać linki i historię z komputera.
+
 <p>
   <img src="../docs/screenshots/pl/android-main.png" width="200" alt="Ekran główny">
   <img src="../docs/screenshots/pl/android-share.png" width="200" alt="Okienko Udostępnij">
   <img src="../docs/screenshots/pl/android-links.png" width="200" alt="Linki i historia">
 </p>
 
-Mała aplikacja, która dodaje **LinkGrabbera do menu „Udostępnij”** na telefonie (TikTok, YouTube, Facebook,
-przeglądarka i inne). Udostępniony link trafia do programu LinkGrabber na komputerze:
+Wymagania: Android 10 lub nowszy; usługi Google Play do skanowania kodu QR (tylko do połączenia z komputerem).
 
-- **Zapisz** – link trafia do zakładki Linki,
-- **Zapisz i pobierz** – jeśli prowadzi do filmu albo muzyki, program od razu go pobierze.
-
-Aplikacja rozmawia z tymi samymi serwerami co strona na telefon: z LinkGrabberem w domowym Wi-Fi
-i z Twoim własnym serwerem pośredniczącym (`serwer/lg_relay.py`). Nie korzysta z żadnych innych usług,
-a serwerów nie trzeba zmieniać. Działa także przez zwykłe HTTP w domowym Wi-Fi, gdzie strony nie da się zainstalować.
-
-Telefon może też **sam pobrać** film albo muzykę („Pobierz na telefon”), a gotowy plik w domowym Wi-Fi
-**sam trafi na komputer** – do folderu pobierania LinkGrabbera i do jego historii.
-
-Wymagania: Android 10 lub nowszy, usługi Google Play (do skanowania kodu QR).
+Pełna instrukcja ze zrzutami ekranu: `LinkGrabber-instrukcja.pdf` (instaluje się razem z programem na Windows,
+jest też w folderze `instalator/`).
 
 ---
 
 ## Instalacja na telefonie
 
-1. Pobierz plik APK z zakładki [Releases](https://github.com/dariuszolszewski92/LinkGrabber/releases) (`…-arm64-v8a…`,
-   ok. 58 MB – dla telefonów z procesorem 64-bitowym, czyli prawie wszystkich; `…-armeabi-v7a…` dla bardzo starych
-   telefonów 32-bitowych) i przenieś go na telefon albo pobierz od razu na telefonie.
-   Przenieś go kablem USB, przez Dysk Google albo komunikator (na e-mail plik jest za duży).
-2. Na telefonie otwórz plik (np. w aplikacji *Pliki* → *Pobrane*).
+1. Pobierz plik APK z zakładki [Releases](https://github.com/dariuszolszewski92/LinkGrabber/releases):
+   * `…-android-64bit.apk` (nowsze telefony, ok. 58 MB) – pasuje do prawie każdego telefonu, weź ten;
+   * `…-android-32bit.apk` (starsze telefony) – tylko gdy tamten się nie instaluje (telefon pisze, że aplikacja jest
+     niezgodna). To wersja dla starych i najtańszych telefonów z 32-bitowym systemem.
+
+   Który plik jest zainstalowany, widać w aplikacji: **Ustawienia → Wersja**.
+2. Otwórz plik na telefonie (np. *Pliki → Pobrane*).
 3. Android zapyta o zgodę na instalację z tego źródła: **Ustawienia → Zezwalaj z tego źródła**, wróć i wybierz
    **Zainstaluj**.
-4. Jeśli Google Play Protect pokaże ostrzeżenie o nieznanej aplikacji, wybierz **Więcej szczegółów → Zainstaluj mimo to**
-   (to normalne przy instalacji z pliku APK, który budujesz sam).
+4. Jeśli Google Play Protect ostrzeże o nieznanej aplikacji, wybierz **Więcej szczegółów → Zainstaluj mimo to**.
 
-Z komputera można też zainstalować przez kabel (włączone debugowanie USB w opcjach programisty):
+Można też zainstalować przez kabel USB (włączone debugowanie USB w opcjach programisty):
 
 ```powershell
 & "$env:ANDROID_HOME\platform-tools\adb.exe" install -r LinkGrabber.apk
 ```
 
-## Konfiguracja (jednorazowo)
-
-1. Na komputerze uruchom LinkGrabbera i otwórz okno **Z telefonu**. Pokaże się kod QR.
-2. Na telefonie otwórz aplikację **LinkGrabber** i dotknij **Zeskanuj kod QR**. Skieruj aparat na kod.
-3. Aplikacja rozpozna rodzaj kodu sama:
-   - `http://<ip-komputera>:<port>/<klucz>/` – **Domowe Wi-Fi** (wbudowany serwer programu),
-   - `https://<twój-serwer>/s/<klucz>/` – **Twój serwer** (poza domem).
-
-   Gdy w programie jest skonfigurowany Twój serwer, okno „Z telefonu” pokazuje jego kod – to wystarcza i w domu,
-   i poza domem. Kod Wi-Fi okno pokazuje, gdy serwera nie ma (wtedy wysyłanie działa tylko w domowym Wi-Fi).
-   Aplikacja pamięta po jednym kodzie każdego rodzaju. Jeśli ma oba, najpierw próbuje Wi-Fi, a gdy komputer
-   nie odpowiada (np. jesteś poza domem) – wysyła przez Twój serwer, gdzie link poczeka, aż komputer się włączy.
-   Link nigdy nie idzie dwa razy.
-4. Dotknij **Sprawdź połączenie**, żeby zobaczyć, czy adresy działają.
-
-Adresów nie trzeba wpisywać ręcznie. Gdy zmienisz klucze w programie (albo LinkGrabber w Wi-Fi zmieni port),
-po prostu zeskanuj kod jeszcze raz.
-
 ## Używanie
 
-W dowolnej aplikacji wybierz **Udostępnij → LinkGrabber**. Na dole ekranu pojawi się okienko z linkiem
-i dwoma przyciskami. Po wysłaniu zobaczysz krótki komunikat, a okienko samo się zamknie.
+W dowolnej aplikacji wybierz **Udostępnij → LinkGrabber**. Na dole ekranu pojawi się okienko z linkiem. Wybierz
+**Muzyka**, **Film** albo **Link** i dotknij:
 
-Aplikacja sama wyłuskuje link z udostępnionego tekstu (np. TikTok czy Facebook dokładają opis przed linkiem).
+- **Pobierz** – telefon pobiera sam (wbudowany yt-dlp z FFmpeg); postęp widać w powiadomieniu, można anulować,
+- **Zapisz tylko link** – link zostaje w aplikacji,
+- **Pobierz na komputerze** – link trafia do LinkGrabbera na komputerze, który go pobierze (wymaga połączenia).
 
-**Zapamiętaj wybór** – zaznacz pod przyciskami, a następnym razem link pójdzie od razu, bez pytania.
-Zmienisz to w aplikacji LinkGrabber w sekcji **Po udostępnieniu** (*Pytaj za każdym razem / Od razu zapisz /
-Od razu zapisz i pobierz*).
+Aplikacja sama wyłuskuje link z udostępnionego tekstu (TikTok czy Facebook dokładają przed nim opis).
+Na ekranie głównym jest też pole do wklejenia linku.
 
-### Pobieranie na telefon
-
-Pod przyciskami jest **Pobierz na telefon: Muzyka / Film**. Telefon pobiera sam (wbudowany yt-dlp z ffmpeg),
-postęp widać w powiadomieniu (można anulować). Gotowe pliki:
+Gotowe pliki:
 
 - muzyka (M4A) – w folderze **Muzyka/LinkGrabber**,
 - filmy (MP4, do 1080p) – w folderze **Filmy/LinkGrabber**,
 
-więc widać je w galerii i odtwarzaczu muzyki. Przy pierwszym pobraniu aplikacja przygotowuje silnik
-(kilka sekund) i raz na dobę aktualizuje yt-dlp.
+więc widać je w galerii i odtwarzaczu muzyki. Przy pierwszym pobraniu aplikacja przygotowuje silnik (kilka sekund),
+a potem raz na dobę aktualizuje yt-dlp.
 
-Link trafia też do zakładki Linki w programie (przez Wi-Fi albo Twój serwer), a sam **plik jest wysyłany na komputer**,
-gdy telefon jest w domowym Wi-Fi: do folderu pobierania programu (krótkie filmy – do „Krótkie filmy”), do historii
-i do listy pobranych, więc program nie pobierze go drugi raz. Wysyłka rusza sama po pobraniu, przy otwarciu aplikacji
-i co pół godziny w tle. Wyłączysz ją w aplikacji w sekcji **Na telefonie**, tam też jest lista pobrań ze stanem
-(„na komputerze”, „czeka na domowe Wi-Fi”) i przyciski *Ponów* / *Wyślij teraz*.
+YouTube czasem prosi o potwierdzenie „nie jesteś botem” – wtedy wybierz **Pobierz na komputerze**.
 
-Do wysyłania plików aplikacja potrzebuje **kodu domowego Wi-Fi**. Gdy w programie jest skonfigurowany Twój serwer,
-w oknie „Z telefonu” naciśnij **Kod domowego Wi-Fi (aplikacja na Androida)** i zeskanuj go (kod serwera zostaje
-zapamiętany obok). Wymaga to nowej wersji LinkGrabbera na komputerze – starsza nie przyjmuje plików, aplikacja wtedy
-o tym napisze, a pliki poczekają.
+## Połączenie z komputerem (opcjonalne)
 
-YouTube czasem prosi o potwierdzenie „nie jesteś botem” – wtedy wybierz „Zapisz i pobierz”, a pobierze komputer.
+1. Na komputerze uruchom LinkGrabbera i otwórz okno **Z telefonu**. Pokaże się kod QR.
+2. W aplikacji otwórz **Ustawienia → Połącz (kod QR)** i skieruj aparat na kod.
+3. Aplikacja sama rozpozna rodzaj kodu:
+   - `http://<ip-komputera>:<port>/<klucz>/` – **W domu (Wi-Fi)**, wbudowany serwer programu,
+   - `https://<twój-serwer>/s/<klucz>/` – **Poza domem**, Twój serwer pośredniczący.
 
-W aplikacji jest też pole **Wyślij link** – do wklejenia linku ze schowka.
+   Aplikacja pamięta po jednym kodzie każdego rodzaju. Jeśli ma oba, najpierw próbuje Wi-Fi, a gdy komputer nie
+   odpowiada, wysyła przez Twój serwer, gdzie link poczeka, aż komputer się włączy. Link nigdy nie idzie dwa razy.
+4. Dotknij **Sprawdź**, żeby zobaczyć, czy adresy działają.
 
-### Linki i historia (baza wspólna z komputerem)
+Gdy zmienisz klucze w programie (albo LinkGrabber w Wi-Fi zmieni port), po prostu zeskanuj kod jeszcze raz.
 
-Zakładka **Historia** na dolnym pasku pokazuje to samo co program na komputerze: **Linki**, **Historię pobranych**
-i **Obserwowane** kanały, z wyszukiwaniem i filtrami (Film, Muzyka, Strony). Dotknij pozycji, żeby otworzyć link;
-menu ⋮ pobiera ją na telefon. Przesunięcie w lewo usuwa (albo przestaje obserwować) – z możliwością cofnięcia;
-usunięcie znika też na komputerze. Pliki pobrane na telefonie trafiają do wspólnej historii i listy pobranych.
+### Pliki na komputer
+
+Gdy telefon jest w domowym Wi-Fi, każdy pobrany **plik jest kopiowany na komputer**: do folderu pobierania programu,
+do jego historii i listy pobranych, więc program nie pobierze go drugi raz. Kopiowanie rusza po pobraniu, przy
+otwarciu aplikacji i co pół godziny w tle. Wyłączysz je w Ustawieniach opcją
+**Kopiuj pobrane pliki na komputer, gdy jestem w domu**.
+
+Do kopiowania plików potrzebny jest **kod domowego Wi-Fi**. Gdy w programie jest skonfigurowany Twój serwer,
+w oknie „Z telefonu” naciśnij **Kod domowego Wi-Fi (aplikacja na Androida)** i zeskanuj także ten kod.
+
+### Zrzuty ekranu
+
+Opcja **Wspólny schowek zrzutów ekranu** (Ustawienia, domyślnie włączona): zrzut zrobiony na komputerze trafia do
+schowka telefonu i do folderu **Obrazy/LinkGrabber**, a zrzut z telefonu – do schowka na komputerze i do folderu
+„Zrzuty ekranu” w folderze pobierania programu. Działa w domowym Wi-Fi i przez Twój serwer.
+
+### Linki i historia (wspólne z komputerem)
+
+Zakładka **Historia** na dolnym pasku pokazuje to samo co program: **Linki**, **Historię** i **Obserwowane** kanały,
+z wyszukiwaniem i filtrami (Film, Muzyka, Strony). Dotknij pozycji, żeby otworzyć link; menu ⋮ pobiera ją na
+telefon. Przesunięcie w lewo usuwa (albo przestaje obserwować) – z możliwością cofnięcia; usunięcie znika też
+na komputerze.
 
 Obie strony trzymają dane w lekkiej bazie SQLite i wymieniają tylko zmiany od ostatniego razu – w domowym Wi-Fi
 bezpośrednio z programem, poza domem przez Twój serwer. Synchronizacja działa sama (po otwarciu aplikacji, po
-pobraniu i co pół godziny); przeciągnięcie listy w dół robi to od razu. Wymaga nowszego LinkGrabbera na komputerze,
-a poza domem – zaktualizowanego serwera (program wgrywa nowe pliki przy ponownej instalacji serwera).
-
-Wygląd to Material 3: na Androidzie 12+ kolory z tapety (Material You), na starszych pomarańczowo-złota paleta
-z ikony aplikacji. Jasny i ciemny motyw – jak w telefonie albo do wyboru w Ustawieniach.
+pobraniu i co pół godziny); przeciągnięcie listy w dół robi to od razu.
 
 ---
 
@@ -134,8 +122,10 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat assembleRelease
 ```
 
-Pliki APK (osobny dla każdego rodzaju procesora): `app\build\outputs\apk\release\app-arm64-v8a-release.apk`
-(telefony), `app-armeabi-v7a-release.apk` (stare telefony 32-bitowe), `app-x86_64-release.apk` (emulator).
+Pliki APK (osobny dla każdego rodzaju procesora) w `app\build\outputs\apk\release\`:
+`LinkGrabber-X.Y.Z-android-64bit.apk` (arm64-v8a, prawie wszystkie telefony),
+`LinkGrabber-X.Y.Z-android-32bit.apk` (armeabi-v7a, stare telefony 32-bitowe) i
+`LinkGrabber-X.Y.Z-android-x86_64.apk` (emulator).
 
 Testy (parser linków i kodów QR):
 

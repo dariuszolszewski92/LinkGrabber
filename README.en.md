@@ -59,7 +59,8 @@ and run it. If Python or FFmpeg is missing, the installer downloads them from th
 (python.org, gyan.dev via GitHub) and verifies their checksums. Python libraries come from PyPI.
 
 **Android 10 or newer:** download the APK from [Releases](https://github.com/dariuszolszewski92/LinkGrabber/releases):
-`…-arm64-v8a…` for almost all phones, `…-armeabi-v7a…` for old 32-bit phones.
+`…-android-64bit.apk` (newer phones) fits almost every phone. If the phone says the app can't be
+installed, take `…-android-32bit.apk` (older phones).
 Details in [android/README.en.md](android/README.en.md).
 
 ## Building from source

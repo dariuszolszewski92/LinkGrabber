@@ -454,6 +454,8 @@ def make_handler(store, sync=None, hub=None):
                 n = int(self.headers.get("Content-Length") or 0)
             except ValueError:
                 n = 0
+            if n < 0:                   # read(-n) czekałby na koniec połączenia
+                return self.reply(400, b"Bad request")
             if n > MAX_BODY:
                 return self.reply(413, b"Too large")
             raw = self.rfile.read(n).decode("utf-8", "replace")
@@ -492,6 +494,8 @@ def make_handler(store, sync=None, hub=None):
                 n = int(self.headers.get("Content-Length") or 0)
             except ValueError:
                 n = 0
+            if n < 0:
+                return self.reply(400, b"Bad request")
             if n > MAX_SYNC_BODY:
                 return self.reply(413, b"Too large")
             try:

@@ -43,7 +43,8 @@ i uruchom. Jeśli na komputerze nie ma Pythona albo FFmpeg, instalator pobierze 
 (python.org, gyan.dev przez GitHub) i sprawdzi ich sumy kontrolne. Biblioteki Pythona pobiera z PyPI.
 
 **Android 10 lub nowszy:** pobierz plik APK z zakładki [Releases](https://github.com/dariuszolszewski92/LinkGrabber/releases):
-`…-arm64-v8a…` dla prawie wszystkich telefonów albo `…-armeabi-v7a…` dla starych telefonów 32-bitowych.
+`…-android-64bit.apk` (nowsze telefony) pasuje do prawie każdego telefonu. Jeśli telefon napisze, że aplikacji nie da się
+zainstalować, weź `…-android-32bit.apk` (starsze telefony).
 Szczegóły są w [android/README.md](android/README.md).
 
 ## Budowanie ze źródeł

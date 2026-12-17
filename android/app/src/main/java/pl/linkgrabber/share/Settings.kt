@@ -239,9 +239,21 @@ fun SettingsScreen(store: Store, onLang: (String) -> Unit, openHistory: () -> Un
 }
 
 object BuildConfigInfo {
-    fun version(ctx: android.content.Context): String = try {
-        ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.0.0"
-    } catch (e: Exception) { "1.0.0" }
+    /** Numer wersji i rodzaj pliku („nowsze telefony” / „starsze telefony”), żeby było wiadomo, który APK jest
+     *  zainstalowany. Rodzaj poznaje się po folderze bibliotek natywnych, które przyszły w APK. */
+    fun version(ctx: android.content.Context): String {
+        val v = try {
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "?"
+        } catch (e: Exception) { "?" }
+        val lib = ctx.applicationInfo.nativeLibraryDir.orEmpty().substringAfterLast('/')
+        val variant = when (lib) {
+            "arm64" -> ctx.getString(R.string.variant_new)
+            "arm" -> ctx.getString(R.string.variant_old)
+            "x86_64", "x86" -> "emulator"
+            else -> return v
+        }
+        return "$v · $variant"
+    }
 }
 
 @Composable

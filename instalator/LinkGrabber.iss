@@ -15,6 +15,9 @@
 #define FfFile "ffmpeg-9.1-essentials_build.7z"
 #define FfUrl "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.7z"
 #define FfSha "835b9a733445ba7a56a37a26cf7bde84e2f3ce7da2a8ec984276bb2abb1b922c"
+; rozmiary plików w bajtach – tylko do wyliczenia pozostałego czasu pobierania
+#define PySize "37694360"
+#define FfSize "36671021"
 
 [Setup]
 AppId={{6F3B2C1E-8A4D-4E8B-9C2A-7D1E5B4A9F30}
@@ -27,11 +30,17 @@ VersionInfoVersion={#AppVersion}.0
 VersionInfoCompany={#AppAuthor}
 VersionInfoDescription={#AppName} – instalator
 DefaultDirName={autopf}\{#AppName}
+; zawsze pytaj o folder, zawsze z propozycją C:\Program Files\LinkGrabber (także przy aktualizacji)
+DisableDirPage=no
+UsePreviousAppDir=no
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
-; domyślnie dla wszystkich użytkowników w C:\Program Files (/CURRENTUSER – tylko dla siebie)
+; dla wszystkich użytkowników, zawsze w C:\Program Files
 PrivilegesRequired=admin
+#ifdef TEST
+; tylko wersja testowa: instalacja bez uprawnień administratora (/CURRENTUSER) do folderu testowego
 PrivilegesRequiredOverridesAllowed=commandline
+#endif
 UsedUserAreasWarning=no
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -40,14 +49,12 @@ LicenseFile=licencje.txt
 SetupIconFile=..\assets\icon.ico
 UninstallDisplayIcon={app}\assets\icon.ico
 UninstallDisplayName={#AppName}
-WizardStyle=modern dynamic
+; zawsze jasny wygląd – niezależnie od trybu ciemnego Windows; duża grafika tylko na stronie powitalnej
+WizardStyle=modern
 WizardImageFile=grafika\panel-164.png,grafika\panel-246.png,grafika\panel-328.png
-WizardImageFileDynamicDark=grafika\panel-ciemny-164.png,grafika\panel-ciemny-246.png,grafika\panel-ciemny-328.png
 WizardSmallImageFile=grafika\logo-55.png,grafika\logo-83.png,grafika\logo-110.png
-WizardSmallImageFileDynamicDark=grafika\logo-55.png,grafika\logo-83.png,grafika\logo-110.png
 DisableWelcomePage=no
 WizardBackColor=#fcfaf7
-WizardBackColorDynamicDark=#251b13
 ArchiveExtraction=enhanced/nopassword
 Compression=lzma2/ultra64
 SolidCompression=yes
@@ -84,22 +91,46 @@ pl.DownloadFailed=Nie udało się pobrać wymaganych składników:%n%1%n%nSprawd
 en.DownloadFailed=Could not download the required components:%n%1%n%nCheck your internet connection and click “Install” to try again.
 pl.InstallingPython=Instalowanie Pythona {#PyVer}…
 en.InstallingPython=Installing Python {#PyVer}…
-pl.InstallingPythonDesc=To może potrwać 1–2 minuty.
-en.InstallingPythonDesc=This may take 1–2 minutes.
+pl.InstallingPythonDesc=Python instaluje się w tle. To może potrwać 1–2 minuty – instalator działa, nie zamykaj go.
+en.InstallingPythonDesc=Python is being installed in the background. This may take 1–2 minutes – the installer is working, don't close it.
+pl.DownloadingTitle=Pobieranie składników z internetu
+en.DownloadingTitle=Downloading components from the internet
+pl.DownloadingDesc=Instalator pobiera brakujące składniki z oficjalnych stron (razem do ok. 70 MB). Przy wolnym łączu może to potrwać kilka minut – postęp widać poniżej, instalator się nie zawiesił.
+en.DownloadingDesc=The installer is downloading the missing components from their official sites (up to about 70 MB in total). On a slow connection this may take a few minutes – the progress is shown below, the installer has not frozen.
 pl.PythonFailed=Nie udało się zainstalować Pythona (kod %1).%n%nKliknij „Instaluj”, aby spróbować ponownie.
 en.PythonFailed=Python could not be installed (code %1).%n%nClick “Install” to try again.
 pl.ExtractingFfmpeg=Rozpakowywanie FFmpeg…
 en.ExtractingFfmpeg=Extracting FFmpeg…
-pl.InstallingLibs=Instalowanie bibliotek (yt-dlp, Pillow…) – to może potrwać minutę…
-en.InstallingLibs=Installing libraries (yt-dlp, Pillow…) – this may take a minute…
+pl.DlRemaining=Pozostało ok. %1  ·  %2
+en.DlRemaining=About %1 left  ·  %2
+pl.DlStarting=Łączenie…
+en.DlStarting=Connecting…
+pl.PipStatus=%1  ·  trwa %2
+en.PipStatus=%1  ·  %2 so far
+pl.PipStatusNoSpeed=Trwa %1
+en.PipStatusNoSpeed=%1 so far
+pl.MinSec=%1 min %2 s
+en.MinSec=%1 min %2 s
+pl.Sec=%1 s
+en.Sec=%1 s
+pl.Details=Szczegóły ▾
+en.Details=Details ▾
+pl.HideDetails=Ukryj szczegóły ▴
+en.HideDetails=Hide details ▴
+pl.DetDone=gotowe: %1
+en.DetDone=done: %1
+pl.InstallingLibs=Pobieranie bibliotek z internetu (PyPI) – może potrwać kilka minut…
+en.InstallingLibs=Downloading libraries from the internet (PyPI) – may take a few minutes…
 pl.LibsFailed=Nie udało się zainstalować bibliotek Pythona (kod %1).%nSzczegóły: %2%n%nSpróbować ponownie?
 en.LibsFailed=The Python libraries could not be installed (code %1).%nDetails: %2%n%nTry again?
 pl.FfmpegFailed=Nie udało się rozpakować FFmpeg:%n%1%n%nSpróbować ponownie?
 en.FfmpegFailed=FFmpeg could not be extracted:%n%1%n%nTry again?
 pl.AppRunning=LinkGrabber jest uruchomiony (może być schowany w zasobniku obok zegara).%n%nZamknij go, a potem kliknij OK.
 en.AppRunning=LinkGrabber is running (it may be hidden in the tray next to the clock).%n%nClose it, then click OK.
-pl.RemoveData=Usunąć też Twoje dane programu?%n%n• ustawienia i lista pobierania%n• baza linków, miniatury i kopie zapasowe%n• historia pobrań i obserwowane kanały%n%nPobrane pliki muzyki i filmów nie zostaną usunięte.
-en.RemoveData=Also remove your program data?%n%n• settings and the download list%n• link database, thumbnails and backups%n• download history and followed channels%n%nYour downloaded music and video files will not be removed.
+pl.RemoveDownloads=Usunąć też folder z pobranymi materiałami?%n%n%1%n%nZostanie usunięty cały ten folder ze wszystkim, co jest w środku. Tego nie da się cofnąć.%n%nDane programu i baza linków są usuwane zawsze.
+en.RemoveDownloads=Also remove the folder with downloaded files?%n%n%1%n%nThe whole folder and everything in it will be deleted. This cannot be undone.%n%nProgram data and the link database are always removed.
+pl.DownloadsKept=Folder pobranych materiałów to folder systemowy, więc nie został usunięty:%n%n%1
+en.DownloadsKept=The download folder is a system folder, so it was not deleted:%n%n%1
 pl.DesktopIcon=Tak, utwórz skrót na pulpicie
 en.DesktopIcon=Yes, create a desktop shortcut
 pl.Licenses=Licencje komponentów
@@ -282,18 +313,202 @@ end;
 function InitializeSetup: Boolean;
 begin
   while AppIsRunning do
-    if SuppressibleMsgBox(CustomMessage('AppRunning'), mbInformation, MB_OKCANCEL, IDOK) = IDCANCEL then begin
+    // w trybie cichym (/SUPPRESSMSGBOXES) odpowiedź „Anuluj” – inaczej pętla nie skończyłaby się nigdy
+    if SuppressibleMsgBox(CustomMessage('AppRunning'), mbInformation, MB_OKCANCEL, IDCANCEL) = IDCANCEL then begin
       Result := False;
       Exit;
     end;
   Result := True;
 end;
 
+{ ---------- postęp pobierania: na wierzchu tylko czas i prędkość, reszta pod „Szczegóły” ---------- }
+
+var
+  SpTick0, SpTick: DWord;          // pomiar prędkości (wygładzony)
+  SpLastBytes: Int64;
+  SpSpeed: Extended;               // bajty na sekundę
+  DlTotal, DlDoneFiles, DlCurMax: Int64;
+  DlCur, DlCaption: String;
+  DlDetailsBtn, PipDetailsBtn: TNewButton;
+  DlMemo, PipMemo: TNewMemo;
+  DlInfo: TNewStaticText;          // „Pozostało ok. … · … MB/s” – zamiast etykiety Inno, która pokazuje nazwę pliku
+  PipBase, PipLastN, PipLastM: Int64;
+  PipNoRaw: Boolean;
+
+function GetTickCount: DWord; external 'GetTickCount@kernel32.dll stdcall';
+
+procedure SpeedReset;
+begin
+  SpTick0 := GetTickCount;
+  SpTick := SpTick0;
+  SpLastBytes := 0;
+  SpSpeed := 0;
+end;
+
+{ Bytes – ile pobrano od początku. Prędkość liczona co pół sekundy. }
+procedure SpeedUpdate(Bytes: Int64);
+var
+  Now: DWord;
+  Inst: Extended;
+begin
+  Now := GetTickCount;
+  if Now - SpTick < 500 then
+    Exit;
+  Inst := (Bytes - SpLastBytes) * 1000.0 / (Now - SpTick);
+  if SpSpeed <= 0 then
+    SpSpeed := Inst
+  else
+    SpSpeed := SpSpeed * 0.7 + Inst * 0.3;
+  SpTick := Now;
+  SpLastBytes := Bytes;
+end;
+
+function FmtDur(Secs: Integer): String;
+begin
+  if Secs < 0 then Secs := 0;
+  if Secs >= 60 then
+    Result := FmtMessage(CustomMessage('MinSec'), [IntToStr(Secs div 60), IntToStr(Secs mod 60)])
+  else
+    Result := FmtMessage(CustomMessage('Sec'), [IntToStr(Secs)]);
+end;
+
+function FmtSpeed(Bps: Extended): String;
+begin
+  if Bps >= 1048576 then
+    Result := Format('%.1f MB/s', [Bps / 1048576])
+  else
+    Result := Format('%d KB/s', [Round(Bps / 1024)]);
+end;
+
+procedure AddDetail(M: TNewMemo; S: String);
+begin
+  if M = nil then Exit;
+  M.Lines.Add(S);
+  M.SelStart := Length(M.Text);   // przewiń na koniec
+end;
+
+procedure ToggleDetails(B: TNewButton; M: TNewMemo);
+begin
+  M.Visible := not M.Visible;
+  if M.Visible then
+    B.Caption := CustomMessage('HideDetails')
+  else
+    B.Caption := CustomMessage('Details');
+end;
+
+procedure DlDetailsClick(Sender: TObject);
+begin
+  ToggleDetails(DlDetailsBtn, DlMemo);
+end;
+
+procedure PipDetailsClick(Sender: TObject);
+begin
+  ToggleDetails(PipDetailsBtn, PipMemo);
+end;
+
+{ Przycisk „Szczegóły” (z prawej) i zwinięte pole z dziennikiem pod nim. }
+procedure MakeDetails(Parent: TWinControl; Top: Integer; var B: TNewButton; var M: TNewMemo; OnClick: TNotifyEvent);
+begin
+  B := TNewButton.Create(WizardForm);
+  B.Parent := Parent;
+  B.Caption := CustomMessage('HideDetails');
+  B.Width := WizardForm.CalculateButtonWidth([CustomMessage('Details'), CustomMessage('HideDetails')]);
+  B.Height := WizardForm.CancelButton.Height;
+  B.Top := Top;
+  B.Left := Parent.ClientWidth - B.Width;
+  B.Anchors := [akTop, akRight];
+  B.Caption := CustomMessage('Details');
+  B.OnClick := OnClick;
+  M := TNewMemo.Create(WizardForm);
+  M.Parent := Parent;
+  M.Top := B.Top + B.Height + ScaleY(8);
+  M.Left := 0;
+  M.Width := Parent.ClientWidth;
+  M.Height := Parent.ClientHeight - M.Top;
+  M.Anchors := [akLeft, akTop, akRight, akBottom];
+  M.ReadOnly := True;
+  M.ScrollBars := ssVertical;
+  M.WordWrap := False;
+  M.Visible := False;
+end;
+
+function OnDownloadProgress(const Url, FileName: String; const Progress, ProgressMax: Int64): Boolean;
+var
+  Left: Int64;
+begin
+  if FileName <> DlCur then begin
+    if DlCur <> '' then begin
+      DlDoneFiles := DlDoneFiles + DlCurMax;
+      AddDetail(DlMemo, FmtMessage(CustomMessage('DetDone'), [DlCur]));
+    end;
+    DlCur := FileName;
+    DlCurMax := 0;
+    AddDetail(DlMemo, FileName + '  ←  ' + Url);
+  end;
+  if ProgressMax > 0 then
+    DlCurMax := ProgressMax;
+  SpeedUpdate(DlDoneFiles + Progress);
+  if SpSpeed > 0 then begin
+    Left := DlTotal - DlDoneFiles - Progress;
+    if Left < ProgressMax - Progress then
+      Left := ProgressMax - Progress;
+    DlCaption := FmtMessage(CustomMessage('DlRemaining'), [FmtDur(Round(Left / SpSpeed)), FmtSpeed(SpSpeed)]);
+  end else
+    DlCaption := CustomMessage('DlStarting');
+  DlInfo.Caption := DlCaption;
+  Result := True;
+end;
+
+{ ---------- grafika tylko na stronie powitalnej: strona końcowa bez panelu, teksty na całą szerokość }
+function PlaceFull(Ctrl: TControl; Top: Integer): Integer;
+begin
+  Ctrl.Left := ScaleX(24);
+  Ctrl.Width := WizardForm.FinishedPage.ClientWidth - ScaleX(48);
+  Ctrl.Top := Top;
+  if Ctrl is TNewStaticText then
+    WizardForm.AdjustLabelHeight(TNewStaticText(Ctrl));
+  Result := Ctrl.Top + Ctrl.Height;
+end;
+
+procedure LayoutFinished;
+var
+  Y: Integer;
+begin
+  Y := PlaceFull(WizardForm.FinishedHeadingLabel, WizardForm.FinishedHeadingLabel.Top);
+  Y := PlaceFull(WizardForm.FinishedLabel, Y + ScaleY(12));
+  if WizardForm.RunList.Visible then
+    Y := PlaceFull(WizardForm.RunList, Y + ScaleY(12));
+  if WizardForm.YesRadio.Visible then begin
+    Y := PlaceFull(WizardForm.YesRadio, Y + ScaleY(12));
+    PlaceFull(WizardForm.NoRadio, Y + ScaleY(4));
+  end;
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if CurPageID = wpFinished then
+    LayoutFinished;
+end;
+
 procedure InitializeWizard;
 begin
-  DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing), SetupMessage(msgPreparingDesc), nil);
+  WizardForm.WizardBitmapImage2.Visible := False;
+  DownloadPage := CreateDownloadPage(CustomMessage('DownloadingTitle'), CustomMessage('DownloadingDesc'), @OnDownloadProgress);
   DownloadPage.ShowBaseNameInsteadOfUrl := True;
+  DlInfo := TNewStaticText.Create(WizardForm);
+  DlInfo.Parent := DownloadPage.Surface;
+  DlInfo.Left := DownloadPage.Msg2Label.Left;
+  DlInfo.Top := DownloadPage.Msg2Label.Top;
+  DlInfo.Width := DownloadPage.Msg2Label.Width;
+  DlInfo.Anchors := [akLeft, akTop, akRight];
+  DlInfo.AutoSize := False;
+  DlInfo.Height := DownloadPage.Msg2Label.Height;
+  DownloadPage.Msg2Label.Visible := False;
+  MakeDetails(DownloadPage.Surface, DownloadPage.AbortButton.Top, DlDetailsBtn, DlMemo, @DlDetailsClick);
   ProgressPage := CreateOutputProgressPage(SetupMessage(msgWizardPreparing), CustomMessage('InstallingPythonDesc'));
+  MakeDetails(WizardForm.InstallingPage, WizardForm.ProgressGauge.Top + WizardForm.ProgressGauge.Height + ScaleY(12),
+    PipDetailsBtn, PipMemo, @PipDetailsClick);
+  PipDetailsBtn.Visible := False;
 end;
 
 procedure Detect;
@@ -376,14 +591,25 @@ begin
   if not (NeedPython or NeedFfmpeg) then
     Exit;
   DownloadPage.Clear;
-  if NeedPython and not FileExists(ExpandConstant('{tmp}\{#PyFile}')) then
+  DlTotal := 0;
+  DlDoneFiles := 0;
+  DlCur := '';
+  if NeedPython and not FileExists(ExpandConstant('{tmp}\{#PyFile}')) then begin
     DownloadPage.Add('{#PyUrl}', '{#PyFile}', '{#PySha}');
-  if NeedFfmpeg and not FileExists(ExpandConstant('{tmp}\{#FfFile}')) then
+    DlTotal := DlTotal + {#PySize};
+  end;
+  if NeedFfmpeg and not FileExists(ExpandConstant('{tmp}\{#FfFile}')) then begin
     DownloadPage.Add('{#FfUrl}', '{#FfFile}', '{#FfSha}');
+    DlTotal := DlTotal + {#FfSize};
+  end;
+  DlInfo.Caption := CustomMessage('DlStarting');
+  SpeedReset;
   DownloadPage.Show;
   try
     try
       DownloadPage.Download;
+      if DlCur <> '' then
+        AddDetail(DlMemo, FmtMessage(CustomMessage('DetDone'), [DlCur]));
       Log('Pobrano składniki do ' + ExpandConstant('{tmp}'));
     except
       if not DownloadPage.AbortedByUser then
@@ -416,7 +642,6 @@ end;
 
 function OnExtract(const ArchiveName, FileName: String; const Progress, ProgressMax: Int64): Boolean;
 begin
-  WizardForm.FilenameLabel.Caption := FileName;
   if ProgressMax > 0 then
     WizardForm.ProgressGauge.Position := Round(Progress * WizardForm.ProgressGauge.Max / ProgressMax);
   Result := True;
@@ -442,15 +667,60 @@ begin
   until Done;
 end;
 
-function RunPip(Extra: String; var Code: Integer): Boolean;
+{ Każda linia z pip trafia do dziennika, a czytelne kroki („Downloading yt_dlp… (3.2 MB)”) pod pasek postępu –
+  przy wolnym łączu widać, że instalator pracuje, a nie stoi. }
+procedure OnPipLine(const S: String; const Error, FirstLine: Boolean);
 var
-  LogFile: String;
+  L, R: String;
+  I: Integer;
+  N, M: Int64;
 begin
-  LogFile := ExpandConstant('{app}\instalacja-bibliotek.log');
-  Result := Exec(ExpandConstant('{cmd}'),
-    '/S /C ""' + PythonConsole + '" -m pip install --disable-pip-version-check --no-warn-script-location ' +
-    '--upgrade ' + Extra + ' -r "' + ExpandConstant('{app}\requirements.txt') + '" > "' + LogFile + '" 2>&1"',
-    ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
+  L := Trim(S);
+  if Pos('Progress ', L) = 1 then begin
+    // --progress-bar raw: „Progress 262144 of 3201786” – bajty bieżącego pliku
+    R := Copy(L, 10, Length(L));
+    I := Pos(' of ', R);
+    if I > 0 then begin
+      N := StrToInt64Def(Copy(R, 1, I - 1), 0);
+      M := StrToInt64Def(Copy(R, I + 4, Length(R)), 0);
+      if (N < PipLastN) or (M <> PipLastM) then
+        PipBase := PipBase + PipLastN;      // zaczął się następny plik
+      PipLastN := N;
+      PipLastM := M;
+      SpeedUpdate(PipBase + N);
+    end;
+  end else begin
+    SaveStringToFile(ExpandConstant('{app}\instalacja-bibliotek.log'), S + #13#10, True);
+    if L <> '' then
+      AddDetail(PipMemo, L);
+    if Pos('invalid choice', L) > 0 then
+      PipNoRaw := True;                     // stary pip bez „--progress-bar raw”
+  end;
+  if SpSpeed > 0 then
+    WizardForm.FilenameLabel.Caption := FmtMessage(CustomMessage('PipStatus'), [FmtSpeed(SpSpeed),
+      FmtDur((GetTickCount - SpTick0) div 1000)])
+  else
+    WizardForm.FilenameLabel.Caption := FmtMessage(CustomMessage('PipStatusNoSpeed'), [FmtDur(
+      (GetTickCount - SpTick0) div 1000)]);
+end;
+
+function RunPipWith(Extra, Bar: String; var Code: Integer): Boolean;
+begin
+  PipBase := 0;
+  PipLastN := 0;
+  PipLastM := 0;
+  // -u: bez buforowania, żeby linie pojawiały się na bieżąco
+  Result := ExecAndLogOutput(PythonConsole, '-u -m pip install --disable-pip-version-check --no-warn-script-location ' +
+    '--progress-bar ' + Bar + ' --upgrade ' + Extra + ' -r "' + ExpandConstant('{app}\requirements.txt') + '"',
+    ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code, @OnPipLine) and (Code = 0);
+end;
+
+function RunPip(Extra: String; var Code: Integer): Boolean;
+begin
+  PipNoRaw := False;
+  Result := RunPipWith(Extra, 'raw', Code);
+  if (not Result) and PipNoRaw then
+    Result := RunPipWith(Extra, 'off', Code);
 end;
 
 function LibsWork: Boolean;
@@ -469,6 +739,8 @@ begin
   Done := False;
   repeat
     Status(CustomMessage('InstallingLibs'), True);
+    SpeedReset;
+    PipDetailsBtn.Visible := True;
     // Python dla wszystkich użytkowników bywa tylko do odczytu – wtedy biblioteki do profilu (--user)
     if not RunPip('', Code) then
       RunPip('--user', Code);
@@ -480,6 +752,9 @@ begin
       Done := True;
   until Done;
   Status('', False);
+  PipDetailsBtn.Visible := False;
+  PipMemo.Visible := False;
+  PipDetailsBtn.Caption := CustomMessage('Details');
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -506,35 +781,87 @@ end;
 function InitializeUninstall: Boolean;
 begin
   while AppIsRunning do
-    if MsgBox(CustomMessage('AppRunning'), mbInformation, MB_OKCANCEL) = IDCANCEL then begin
+    if SuppressibleMsgBox(CustomMessage('AppRunning'), mbInformation, MB_OKCANCEL, IDCANCEL) = IDCANCEL then begin
       Result := False;
       Exit;
     end;
   Result := True;
 end;
 
+{ Folder pobierania z ustawień programu (wybiera go użytkownik) – '' gdy brak. }
+function DownloadFolder(const Cfg: String): String;
+var
+  L: TArrayOfString;
+  I, P: Integer;
+  S: String;
+begin
+  Result := '';
+  if not LoadStringsFromFile(Cfg, L) then
+    Exit;
+  for I := 0 to GetArrayLength(L) - 1 do begin
+    S := Trim(L[I]);
+    if Pos('"folder":', S) = 1 then begin
+      S := Trim(Copy(S, 10, Length(S)));
+      if (Length(S) > 0) and (S[Length(S)] = ',') then
+        S := Copy(S, 1, Length(S) - 1);
+      if (Length(S) >= 2) and (S[1] = '"') and (S[Length(S)] = '"') then begin
+        S := Copy(S, 2, Length(S) - 2);
+        StringChangeEx(S, '\\', #1, True);
+        StringChangeEx(S, '\"', '"', True);
+        StringChangeEx(S, '\/', '/', True);
+        StringChangeEx(S, #1, '\', True);
+        Result := RemoveBackslashUnlessRoot(S);
+      end;
+      Exit;
+    end;
+  end;
+end;
+
+{ Folder systemowy (dysk, profil, Pulpit, Dokumenty, Pobrane, Muzyka, Wideo, Obrazy, Windows, Program Files)
+  nigdy nie jest usuwany w całości. }
+function IsSystemFolder(const F: String): Boolean;
+var
+  U: String;
+begin
+  U := ExpandConstant('{%USERPROFILE}');
+  Result := (Length(F) <= 3) or
+    (CompareText(F, U) = 0) or
+    (CompareText(F, U + '\Downloads') = 0) or
+    (CompareText(F, U + '\Music') = 0) or
+    (CompareText(F, U + '\Videos') = 0) or
+    (CompareText(F, U + '\Pictures') = 0) or
+    (CompareText(F, ExpandConstant('{userdocs}')) = 0) or
+    (CompareText(F, ExpandConstant('{userdesktop}')) = 0) or
+    (CompareText(F, ExpandConstant('{win}')) = 0) or
+    (CompareText(F, ExpandConstant('{commonpf}')) = 0) or
+    (CompareText(F, ExpandConstant('{userappdata}')) = 0) or
+    (CompareText(F, ExpandConstant('{localappdata}')) = 0) or
+    (CompareText(F, ExpandConstant('{app}')) = 0);
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
-  A: String;
+  A, F: String;
 begin
   if CurUninstallStep = usUninstall then
     RemoveAutostart;
   if CurUninstallStep = usPostUninstall then begin
-    // dane są obok programu (instalacja „tylko dla mnie”) albo w %APPDATA% (Program Files)
     A := ExpandConstant('{userappdata}\{#AppName}');
-    if not FileExists(A + '\ustawienia.json') then
-      A := ExpandConstant('{app}');
-    if FileExists(A + '\ustawienia.json') and (SuppressibleMsgBox(CustomMessage('RemoveData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES) then begin
-      DeleteFile(A + '\ustawienia.json');
-      DeleteFile(A + '\lista.json');
-      DeleteFile(A + '\linki.json');
-      DeleteFile(A + '\pobrane.txt');
-      DeleteFile(A + '\historia.json');
-      DeleteFile(A + '\obserwowane.json');
-      DelTree(A + '\miniatury', True, True, True);
-      DelTree(A + '\kopie', True, True, True);
-      RemoveDir(A);
+#ifdef TEST
+    { test: dane z folderu testowego, nie prawdziwe dane użytkownika }
+    A := ExpandConstant('{param:TESTDATA|}');
+    if A = '' then Exit;
+#endif
+    F := DownloadFolder(A + '\ustawienia.json');
+    if (F <> '') and DirExists(F) then begin
+      if IsSystemFolder(F) then
+        SuppressibleMsgBox(FmtMessage(CustomMessage('DownloadsKept'), [F]), mbInformation, MB_OK, IDOK)
+      else if SuppressibleMsgBox(FmtMessage(CustomMessage('RemoveDownloads'), [F]), mbConfirmation,
+          MB_YESNO or MB_DEFBUTTON1, IDNO) = IDYES then
+        DelTree(F, True, True, True);
     end;
-    RemoveDir(ExpandConstant('{app}'));
+    { dane programu i baza linków – zawsze }
+    DelTree(A, True, True, True);
+    DelTree(ExpandConstant('{app}'), True, True, True);
   end;
 end;
