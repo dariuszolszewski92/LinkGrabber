@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -80,19 +79,17 @@ fun PairOfButtons(
                 .toDp() + 14.dp * 2 + 8.dp
         }
         val side = need <= (maxWidth - gap) / 2
-        val shape = RoundedCornerShape(11.dp)
+        val shape = RoundedCornerShape(26.dp)
         val sec: @Composable (Modifier) -> Unit = { m ->
             OutlinedButton(
                 onClick = onSecondary, enabled = enabledSecondary, shape = shape, contentPadding = ButtonPad,
                 modifier = m.heightIn(min = 52.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
             ) { Text(secondary, style = ButtonText, textAlign = TextAlign.Center) }
         }
         val pri: @Composable (Modifier) -> Unit = if (outlinedBoth) { m ->
             OutlinedButton(
                 onClick = onPrimary, enabled = enabled, shape = shape, contentPadding = ButtonPad,
                 modifier = m.heightIn(min = 52.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
             ) { Text(primary, style = ButtonText, textAlign = TextAlign.Center) }
         } else { m ->
             Button(
@@ -122,7 +119,7 @@ fun Message(text: String, good: Boolean?, detail: String? = null) {
     val (bg, fg) = when (good) {
         true -> t.okBg to t.okFg
         false -> t.badBg to t.badFg
-        null -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurface
+        null -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
     }
     Column(
         Modifier.fillMaxWidth().background(bg, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 12.dp)

@@ -80,13 +80,13 @@ Copying files needs the **home Wi-Fi code**. If your own server is set up in the
 
 ### Links and history (shared with the computer)
 
-**Settings → Links and history from the computer** shows the same data as the program: **Links**, **History** and
-**Followed** channels, with search. Tap an item to open it, download it to the phone or remove it – removal also
-happens on the computer.
+The **History** tab in the bottom bar shows the same data as the program: **Links**, **History** and
+**Followed** channels, with search and filters (Video, Music, Pages). Tap an item to open the link; the ⋮ menu
+downloads it to the phone. Swipe left to remove it (or stop following), with undo; removal also happens on the computer.
 
 Both sides keep their data in a small SQLite database and exchange only the changes since last time – directly over
 the home Wi-Fi, or through your server away from home. Sync runs by itself (when the app opens, after a download and
-every half hour); **Sync** on the main screen does it right away.
+every half hour); pulling the list down does it right away.
 
 ---
 
@@ -171,18 +171,19 @@ Database sync: `POST <page address>sync` with JSON `{"dev", "after", "changes": 
 | File | What it does |
 | --- | --- |
 | `app/src/main/java/.../ShareActivity.kt` | the Share sheet |
-| `app/src/main/java/.../MainActivity.kt` | main screen: paste a link, saved items |
-| `app/src/main/java/.../SettingsActivity.kt` | settings: QR codes, theme, language, permissions, about |
+| `app/src/main/java/.../MainActivity.kt` | main screen: bottom bar, Download tab (paste a link, saved items) |
+| `app/src/main/java/.../Settings.kt` | Settings tab: QR codes, theme, language, permissions, about |
 | `app/src/main/java/.../LicensesActivity.kt` | open-source licenses screen |
 | `app/src/main/java/.../Sender.kt` | sending (Wi-Fi first, then the relay) |
 | `app/src/main/java/.../Work.kt` | downloading on the phone (yt-dlp) and background jobs |
 | `app/src/main/java/.../Uploader.kt` | sending a file to the computer |
 | `app/src/main/java/.../Library.kt` | list of downloads on the phone |
 | `app/src/main/java/.../Db.kt` | SQLite database and sync (like `serwer/lgdb.py`) |
-| `app/src/main/java/.../DbActivity.kt` | Links / History / Followed screen |
+| `app/src/main/java/.../History.kt` | History tab: Links / History / Followed |
+| `app/src/main/java/.../Thumbs.kt` | thumbnails in the lists |
 | `app/src/main/java/.../Links.kt` | link extraction and QR code recognition |
 | `app/src/main/java/.../Store.kt` | saved addresses and choices |
-| `app/src/main/java/.../Theme.kt` | neutral colours, light and dark mode |
+| `app/src/main/java/.../Theme.kt` | colours (Material You / palette from the icon), light and dark mode |
 
 ---
 

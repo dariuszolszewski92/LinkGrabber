@@ -119,8 +119,8 @@ private fun ShareSheet(
         contentAlignment = Alignment.BottomCenter,
     ) {
         Surface(
-            shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
-            color = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
             modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth()
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
         ) {
@@ -157,7 +157,7 @@ private fun ShareSheet(
                     if (r?.isSuccess() != true) {
                         KindChoice(kind) { kind = it; store.kind = it }
                         Button(
-                            onClick = { onPhone(kind) }, enabled = !sending, shape = RoundedCornerShape(12.dp),
+                            onClick = { onPhone(kind) }, enabled = !sending,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
                         ) {
                             Text(

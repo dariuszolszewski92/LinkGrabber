@@ -1,9 +1,8 @@
 package pl.linkgrabber.share
 
 import android.content.Intent
-import android.os.Bundle
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -18,20 +17,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,6 +42,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,41 +58,24 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import kotlinx.coroutines.launch
 
-/** Ustawienia: wygląd i język, połączenie z komputerem (opcjonalne), informacje o aplikacji. */
-class SettingsActivity : LgActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        val store = Store(this)
-        setContent { LgTheme { Settings(store, ::scan, onBack = { finish() }, onLang = ::changeLang) } }
-    }
-
-    /** Nowy język: zapis i ponowne otwarcie aplikacji od ekranu głównego. */
-    private fun changeLang(l: String) {
-        if (l == Look.lang(this)) return
-        Look.setLang(this, l)
-        startActivity(
-            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        )
-        finish()
-    }
-
-    /** Skaner QR z usług Google Play (aparat). */
-    private fun scan(done: (String?, String?) -> Unit) {
-        val opts = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
-        GmsBarcodeScanning.getClient(this, opts).startScan()
-            .addOnSuccessListener { done(it.rawValue, null) }
-            .addOnCanceledListener { done(null, null) }
-            .addOnFailureListener { done(null, it.localizedMessage ?: it.toString()) }
-    }
+/** Skaner QR z usług Google Play (aparat). */
+private fun scanQr(ctx: android.content.Context, done: (String?, String?) -> Unit) {
+    val opts = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+    GmsBarcodeScanning.getClient(ctx, opts).startScan()
+        .addOnSuccessListener { done(it.rawValue, null) }
+        .addOnCanceledListener { done(null, null) }
+        .addOnFailureListener { done(null, it.localizedMessage ?: it.toString()) }
 }
 
 private data class Note(val res: Int, val good: Boolean)
 
+/** Zakładka „Ustawienia”: wygląd i język, połączenie z komputerem (opcjonalne), informacje o aplikacji. */
 @Composable
-private fun Settings(
-    store: Store, scan: ((String?, String?) -> Unit) -> Unit, onBack: () -> Unit, onLang: (String) -> Unit,
-) {
+fun SettingsScreen(store: Store, onLang: (String) -> Unit, openHistory: () -> Unit) {
     val ctx = LocalContext.current
+    val scan: ((String?, String?) -> Unit) -> Unit = { scanQr(ctx, it) }
+    var pcInfo by rememberSaveable { mutableStateOf(false) }
+    var clipInfo by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var local by remember { mutableStateOf(store.target(Kind.LOCAL)) }
     var relay by remember { mutableStateOf(store.target(Kind.RELAY)) }
@@ -136,25 +121,18 @@ private fun Settings(
     }
 
 
-    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
-            ) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = MaterialTheme.colorScheme.onBackground)
-                }
-                Text(
-                    stringResource(R.string.settings), fontSize = 21.sp, fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-            }
+    // przewijana kolumna; dolny pasek nawigacji i paski systemowe są już odjęte w szkielecie aplikacji
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 600.dp).fillMaxWidth().verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 28.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
+                Text(
+                    stringResource(R.string.settings), style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(start = 4.dp),
+                )
                 // --- wygląd
                 Section(stringResource(R.string.sec_look)) {
                     Label(stringResource(R.string.theme))
@@ -169,8 +147,8 @@ private fun Settings(
                 }
 
                 // --- komputer (opcjonalnie)
-                Section(stringResource(R.string.sec_pc)) {
-                    Hint(stringResource(R.string.pc_help))
+                Section(stringResource(R.string.sec_pc), info = pcInfo, onInfo = { pcInfo = !pcInfo }) {
+                    AnimatedVisibility(pcInfo) { Hint(stringResource(R.string.pc_help)) }
                     TargetRow(stringResource(R.string.local), local, checks, Kind.LOCAL) {
                         store.remove(Kind.LOCAL); local = null; checks.remove(Kind.LOCAL); ClipService.update(ctx)
                     }
@@ -191,7 +169,7 @@ private fun Settings(
                         )
                     } else {
                         androidx.compose.material3.Button(
-                            onClick = { startScan() }, shape = RoundedCornerShape(12.dp),
+                            onClick = { startScan() },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         ) { Text(stringResource(R.string.scan), fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
                     }
@@ -218,16 +196,17 @@ private fun Settings(
                                 if (it && !Perms.has(ctx, *Perms.SHOTS)) askPerm.launch(Perms.FILES)
                             },
                         ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(stringResource(R.string.clip_share), fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
-                                Hint(stringResource(R.string.clip_share_help))
-                            }
+                            Text(
+                                stringResource(R.string.clip_share), style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f),
+                            )
+                            InfoButton(clipInfo) { clipInfo = !clipInfo }
                             Switch(checked = clip, onCheckedChange = null)
                         }
-                        OutlinedButton(
-                            onClick = { ctx.startActivity(Intent(ctx, DbActivity::class.java)) },
-                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp),
-                        ) { Text(stringResource(R.string.db_open_screen), color = MaterialTheme.colorScheme.onSurface) }
+                        AnimatedVisibility(clipInfo) { Hint(stringResource(R.string.clip_share_help)) }
+                        OutlinedButton(onClick = openHistory, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.db_open_screen))
+                        }
                     }
                 }
 
@@ -247,8 +226,8 @@ private fun Settings(
                     Hint(stringResource(R.string.credits))
                     OutlinedButton(
                         onClick = { ctx.startActivity(Intent(ctx, LicensesActivity::class.java)) },
-                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp),
-                    ) { Text(stringResource(R.string.licenses), color = MaterialTheme.colorScheme.onSurface) }
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.licenses)) }
                     Text(
                         stringResource(R.string.copyright) + "\n" + stringResource(R.string.license_line),
                         fontSize = 13.sp, textAlign = TextAlign.Center,
@@ -256,7 +235,6 @@ private fun Settings(
                     )
                 }
             }
-        }
     }
 }
 
@@ -267,16 +245,32 @@ object BuildConfigInfo {
 }
 
 @Composable
-private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 4.dp),
-        )
+private fun Section(
+    title: String, info: Boolean? = null, onInfo: () -> Unit = {}, content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp)) {
+            Text(
+                title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 4.dp).weight(1f),
+            )
+            if (info != null) InfoButton(info, onInfo)
+        }
         Column(
-            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp)).padding(16.dp),
+            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(20.dp)).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) { content() }
+    }
+}
+
+/** Ikona (i): pokazuje albo chowa dłuższy opis. */
+@Composable
+private fun InfoButton(open: Boolean, onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(
+            Icons.Outlined.Info, stringResource(R.string.more_info),
+            tint = if (open) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -293,7 +287,7 @@ private fun PermRow(name: Int, why: Int, granted: Boolean?, ask: (() -> Unit)?) 
             granted == null -> Text(stringResource(R.string.perm_always), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             granted -> Text(stringResource(R.string.perm_granted), fontSize = 13.sp, color = tones.okFg)
             else -> TextButton(onClick = { ask?.invoke() }) {
-                Text(stringResource(R.string.perm_allow), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(R.string.perm_allow), fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -312,27 +306,23 @@ private fun InfoRow(label: String, value: String) {
     }
 }
 
-/** Kilka opcji obok siebie, jedna zaznaczona. */
+/** Kilka opcji obok siebie, jedna zaznaczona (przyciski segmentowe Material 3). */
 @Composable
 private fun Choice(options: List<Pair<String, Int>>, selected: String, onChange: (String) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)).padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        for ((v, label) in options) {
-            val on = v == selected
-            Box(
-                Modifier.weight(1f).heightIn(min = 40.dp)
-                    .background(if (on) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(9.dp))
-                    .clickable { onChange(v) }.padding(horizontal = 4.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    stringResource(label), fontSize = 14.sp, textAlign = TextAlign.Center,
-                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        options.forEachIndexed { i, (v, label) ->
+            SegmentedButton(
+                selected = v == selected, onClick = { onChange(v) },
+                shape = SegmentedButtonDefaults.itemShape(i, options.size),
+                icon = {},
+                // jedna linia, przy dużej czcionce w systemie napis się zmniejsza – przyciski mają równą wysokość
+                label = {
+                    Text(
+                        stringResource(label), textAlign = TextAlign.Center, maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 14.sp),
+                    )
+                },
+            )
         }
     }
 }

@@ -166,4 +166,13 @@
     <string name="clip_out">Zrzut ekranu wysłany na komputer</string>
     <string name="clip_share">Wspólny schowek zrzutów ekranu</string>
     <string name="clip_share_help">Zrzut ekranu zrobiony na komputerze od razu trafia do schowka telefonu (i do folderu Obrazy/LinkGrabber), a zrzut z telefonu – do schowka na komputerze. Działa w domowym Wi-Fi i przez Twój serwer.</string>
+    <string name="nav_history">Historia</string>
+    <string name="filter_all">Wszystkie</string>
+    <string name="filter_pages">Strony</string>
+    <string name="pull_hint">Przeciągnij w dół, aby odświeżyć</string>
+    <string name="pull_sync">Przeciągnij listę w dół, aby zsynchronizować z komputerem</string>
+    <string name="removed">Usunięto</string>
+    <string name="unwatched">Już nie obserwujesz</string>
+    <string name="undo">Cofnij</string>
+    <string name="more_info">Więcej informacji</string>
 </resources>

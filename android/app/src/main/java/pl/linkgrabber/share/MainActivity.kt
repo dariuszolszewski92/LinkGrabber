@@ -9,33 +9,16 @@ import android.os.Bundle
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ImageShader
-import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.painter.BitmapPainter
-import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -45,42 +28,53 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -89,11 +83,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -104,10 +114,15 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Ekran główny: ekran startowy, potem „wklej link → Muzyka/Film → Pobierz” i lista pobranych z postępem. */
+/** Zakładki dolnego paska: Pobierz, Historia (linki i historia z komputera), Ustawienia. */
+const val TAB_DOWNLOAD = 0
+const val TAB_HISTORY = 1
+const val TAB_SETTINGS = 2
+
+/** Ekran główny: ekran startowy, potem zakładki z dolnym paskiem nawigacji. */
 class MainActivity : LgActivity() {
     private val clip = mutableStateOf<String?>(null)
-    private val resumed = mutableStateOf(0)       // powrót z Ustawień – odśwież połączenie z komputerem
+    private val resumed = mutableStateOf(0)       // powrót do aplikacji – odśwież połączenie z komputerem
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -115,15 +130,13 @@ class MainActivity : LgActivity() {
         Notes.channels(this)
         Jobs.sync(this)           // jeśli połączono z komputerem – zaległe linki i pliki
         val cold = savedInstanceState == null
+        val startTab = intent.getIntExtra(EXTRA_TAB, TAB_DOWNLOAD)
         setContent {
             LgTheme {
-                var splash by rememberSaveable { mutableStateOf(cold) }
+                var splash by rememberSaveable { mutableStateOf(cold && startTab == TAB_DOWNLOAD) }
                 Crossfade(splash, label = "splash") { s ->
                     if (s) Splash { splash = false }
-                    else Home(
-                        store, clip.value, resumed.value,
-                        openSettings = { startActivity(Intent(this, SettingsActivity::class.java)) },
-                    )
+                    else AppShell(store, clip.value, resumed.value, startTab, onLang = ::changeLang)
                 }
             }
         }
@@ -139,6 +152,69 @@ class MainActivity : LgActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) clip.value = readClip(this)?.let { Links.extract(it).firstOrNull() }
+    }
+
+    /** Nowy język: zapis i ponowne otwarcie aplikacji (od razu na zakładce Ustawienia). */
+    private fun changeLang(l: String) {
+        if (l == Look.lang(this)) return
+        Look.setLang(this, l)
+        startActivity(
+            Intent(this, MainActivity::class.java).putExtra(EXTRA_TAB, TAB_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        )
+        finish()
+    }
+
+    companion object {
+        const val EXTRA_TAB = "tab"
+    }
+}
+
+/** Szkielet aplikacji: treść zakładki, dolny pasek nawigacji i komunikaty z „Cofnij”. */
+@Composable
+private fun AppShell(store: Store, clipUrl: String?, resumed: Int, startTab: Int, onLang: (String) -> Unit) {
+    var tab by rememberSaveable { mutableIntStateOf(startTab) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    BackHandler(enabled = tab != TAB_DOWNLOAD) { tab = TAB_DOWNLOAD }
+
+    // komunikat z przyciskiem „Cofnij” (np. po usunięciu przesunięciem); żyje dłużej niż zakładka
+    val showUndo: (String, String, () -> Unit) -> Unit = { msg, action, undo ->
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            val r = snackbar.showSnackbar(msg, actionLabel = action, duration = SnackbarDuration.Short)
+            if (r == SnackbarResult.ActionPerformed) undo()
+        }
+    }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            NavigationBar {
+                val items = listOf(
+                    Triple(TAB_DOWNLOAD, LgIcons.Download, R.string.download),
+                    Triple(TAB_HISTORY, LgIcons.History, R.string.nav_history),
+                    Triple(TAB_SETTINGS, Icons.Filled.Settings, R.string.settings),
+                )
+                for ((i, icon, label) in items) {
+                    NavigationBarItem(
+                        selected = tab == i,
+                        onClick = { tab = i; snackbar.currentSnackbarData?.dismiss() },
+                        icon = { Icon(icon, null) },
+                        label = { Text(stringResource(label), maxLines = 1) },
+                    )
+                }
+            }
+        },
+    ) { inner ->
+        Box(Modifier.fillMaxSize().padding(inner).consumeWindowInsets(inner)) {
+            when (tab) {
+                TAB_DOWNLOAD -> Home(store, clipUrl, resumed)
+                TAB_HISTORY -> HistoryScreen(showUndo)
+                else -> SettingsScreen(store, onLang = onLang, openHistory = { tab = TAB_HISTORY })
+            }
+        }
     }
 }
 
@@ -230,13 +306,14 @@ private fun segments(d: androidx.compose.ui.graphics.drawscope.DrawScope, frac: 
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Home(store: Store, clipUrl: String?, resumed: Int, openSettings: () -> Unit) {
+private fun Home(store: Store, clipUrl: String?, resumed: Int) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
-    var text by remember { mutableStateOf("") }
+    var text by rememberSaveable { mutableStateOf("") }
     var kind by remember { mutableStateOf(store.kind) }
     var busy by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
@@ -266,7 +343,7 @@ private fun Home(store: Store, clipUrl: String?, resumed: Int, openSettings: () 
         return Links.extract(text).ifEmpty { note = sNoLink to false; null }
     }
 
-    // „Synchronizuj”: wymiana z komputerem teraz; wynik pod polem linku
+    // synchronizacja z komputerem: przeciągnięcie listy w dół; wynik pod polem linku
     var syncId by remember { mutableStateOf<java.util.UUID?>(null) }
     val sOk = stringResource(R.string.sync_ok)
     val sFail = stringResource(R.string.sync_fail)
@@ -312,169 +389,182 @@ private fun Home(store: Store, clipUrl: String?, resumed: Int, openSettings: () 
         }
     }
 
-    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-        Column(
-            Modifier.safeDrawingPadding().imePadding(),
+    val wide = Modifier.widthIn(max = 600.dp).fillMaxWidth()
+    val list = @Composable {
+        LazyColumn(
+            Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // pasek: logo, nazwa, ustawienia
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(start = 18.dp, end = 6.dp, top = 8.dp, bottom = 4.dp),
-            ) {
-                Image(painterResource(R.drawable.logo), null, Modifier.size(32.dp))
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    stringResource(R.string.app_name), fontSize = 21.sp, fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f),
-                )
-                if (hasPc) {      // szybka synchronizacja z komputerem (gdy były już połączone)
-                    TextButton(onClick = ::quickSync, enabled = !syncing) {
-                        val spin = androidx.compose.animation.core.rememberInfiniteTransition(label = "sync")
-                            .animateFloat(0f, 360f, androidx.compose.animation.core.infiniteRepeatable(tween(900, easing = LinearEasing)), label = "r")
-                        Icon(
-                            Icons.Filled.Refresh, null, tint = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = if (syncing) spin.value else 0f },
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.sync_now), color = MaterialTheme.colorScheme.onBackground, fontSize = 15.sp)
-                    }
-                }
-                IconButton(onClick = openSettings) {
-                    Icon(Icons.Filled.Settings, stringResource(R.string.settings), tint = MaterialTheme.colorScheme.onBackground)
+            // logo i nazwa (bez przycisków – nawigacja jest na dole)
+            item(key = "head") {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = wide.padding(start = 4.dp, top = 14.dp, bottom = 4.dp)) {
+                    Image(painterResource(R.drawable.logo), null, Modifier.size(34.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface,
+                    )
                 }
             }
 
-            // --- nowe pobieranie (zawsze na górze)
-            Column(Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-                Column(
-                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(
-                        stringResource(R.string.new_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    OutlinedTextField(
-                        value = text, onValueChange = { text = it; note = null },
-                        placeholder = { Text(stringResource(R.string.home_hint)) },
-                        singleLine = true, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth(),
-                        trailingIcon = {
-                            if (text.isEmpty()) {
-                                TextButton(onClick = {
-                                    readClip(ctx)?.takeIf { it.isNotBlank() }?.let { text = it.trim(); note = null }
-                                }) { Text(stringResource(R.string.paste_short), color = MaterialTheme.colorScheme.onSurface) }
-                            } else {
-                                IconButton(onClick = { text = ""; note = null }) {
-                                    Icon(Icons.Filled.Close, stringResource(R.string.clear))
+            // --- nowe pobieranie
+            item(key = "new") {
+                Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(24.dp), modifier = wide) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            stringResource(R.string.new_title), style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        OutlinedTextField(
+                            value = text, onValueChange = { text = it; note = null },
+                            placeholder = { Text(stringResource(R.string.home_hint)) },
+                            leadingIcon = { Icon(LgIcons.Link, null) },
+                            singleLine = true, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
+                            trailingIcon = {
+                                if (text.isEmpty()) {
+                                    TextButton(
+                                        onClick = { readClip(ctx)?.takeIf { it.isNotBlank() }?.let { text = it.trim(); note = null } },
+                                        contentPadding = PaddingValues(horizontal = 12.dp),
+                                    ) {
+                                        Icon(LgIcons.Paste, null, Modifier.size(18.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(stringResource(R.string.paste_short))
+                                    }
+                                } else {
+                                    IconButton(onClick = { text = ""; note = null }) {
+                                        Icon(Icons.Filled.Close, stringResource(R.string.clear))
+                                    }
+                                }
+                            },
+                        )
+                        KindChoice(kind) { kind = it; store.kind = it }
+                        Button(
+                            onClick = ::download, enabled = !busy,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+                        ) {
+                            Icon(if (kind == "link") LgIcons.Link else LgIcons.Download, null, Modifier.size(20.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                stringResource(if (kind == "link") R.string.save_link else R.string.download),
+                                fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+
+                        if (hasPc) {
+                            Box(Modifier.fillMaxWidth()) {
+                                TextButton(
+                                    onClick = { pcMenu = true }, enabled = !busy,
+                                    modifier = Modifier.align(Alignment.Center),
+                                ) {
+                                    Text(stringResource(if (busy) R.string.sending else R.string.to_pc), fontSize = 15.sp)
+                                }
+                                DropdownMenu(expanded = pcMenu, onDismissRequest = { pcMenu = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.dl_pc)) },
+                                        onClick = { pcMenu = false; toPc(Action.DL) },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.save_only)) },
+                                        onClick = { pcMenu = false; toPc(Action.SAVE) },
+                                    )
                                 }
                             }
-                        },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = MaterialTheme.colorScheme.onSurface,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                        ),
-                    )
-                    KindChoice(kind) { kind = it; store.kind = it }
-                    Button(
-                        onClick = ::download, enabled = !busy, shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
-                    ) {
-                        Text(
-                            stringResource(if (kind == "link") R.string.save_link else R.string.download),
-                            fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-
-                    if (hasPc) {
-                        Box(Modifier.fillMaxWidth()) {
-                            TextButton(
-                                onClick = { pcMenu = true }, enabled = !busy,
-                                modifier = Modifier.align(Alignment.Center),
-                            ) {
-                                Text(
-                                    stringResource(if (busy) R.string.sending else R.string.to_pc),
-                                    color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp,
-                                )
-                            }
-                            DropdownMenu(expanded = pcMenu, onDismissRequest = { pcMenu = false }) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.dl_pc)) },
-                                    onClick = { pcMenu = false; toPc(Action.DL) },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.save_only)) },
-                                    onClick = { pcMenu = false; toPc(Action.SAVE) },
-                                )
-                            }
                         }
+                        note?.let { (t, g) -> Message(t, g) }
                     }
-                    note?.let { (t, g) -> Message(t, g) }
                 }
             }
 
-            // --- zapisane: przewijana lista pod spodem
-            Text(
-                stringResource(R.string.downloads) + if (entries.isNotEmpty()) "  ·  ${entries.size}" else "",
-                fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(start = 20.dp, top = 12.dp, bottom = 6.dp),
-            )
-            Box(
-                Modifier.widthIn(max = 600.dp).fillMaxWidth().weight(1f).padding(horizontal = 16.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f), RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)),
-            ) {
-                if (entries.isEmpty()) EmptyState()
-                else LazyColumn(
-                    Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(entries.take(200), key = { it.id }) { e -> EntryCard(e, store.syncFiles && hasLocal) }
+            // --- zapisane
+            item(key = "saved") {
+                Column(wide.padding(start = 4.dp, top = 12.dp, bottom = 2.dp)) {
+                    Text(
+                        stringResource(R.string.downloads) + if (entries.isNotEmpty()) "  ·  ${entries.size}" else "",
+                        style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    if (hasPc) Text(
+                        stringResource(R.string.pull_sync), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
+            }
+            if (entries.isEmpty()) item(key = "empty") { EmptyState(wide) }
+            else items(entries.take(200), key = { it.id }) { e ->
+                EntryCard(e, store.syncFiles && hasLocal, wide.animateItem())
             }
         }
     }
+
+    if (hasPc) PullToRefreshBox(isRefreshing = syncing, onRefresh = ::quickSync, modifier = Modifier.fillMaxSize()) { list() }
+    else list()
 }
 
 @Composable
-private fun EmptyState() {
+private fun EmptyState(modifier: Modifier) {
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 28.dp, horizontal = 12.dp),
+        modifier.background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(20.dp))
+            .padding(vertical = 28.dp, horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            stringResource(R.string.empty_title), fontSize = 16.sp, fontWeight = FontWeight.Medium,
+            stringResource(R.string.empty_title), style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center,
         )
         Text(
-            stringResource(R.string.empty_text), fontSize = 14.sp, textAlign = TextAlign.Center,
+            stringResource(R.string.empty_text), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
+fun kindIcon(kind: String): ImageVector = when (kind) {
+    "audio" -> LgIcons.MusicNote
+    "link", "page" -> LgIcons.Article
+    else -> LgIcons.Movie
+}
+
 /** Wybór: Muzyka | Film | Link (zapamiętany). */
 @Composable
 fun KindChoice(kind: String, onChange: (String) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(14.dp)).padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        for ((k, label) in listOf("audio" to R.string.fmt_audio, "video" to R.string.fmt_video, "link" to R.string.fmt_link)) {
-            val on = kind == k
+    val opts = listOf("audio" to R.string.fmt_audio, "video" to R.string.fmt_video, "link" to R.string.fmt_link)
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        opts.forEachIndexed { i, (k, label) ->
+            SegmentedButton(
+                selected = kind == k, onClick = { onChange(k) },
+                shape = SegmentedButtonDefaults.itemShape(i, opts.size),
+                icon = { Icon(if (k == "link") LgIcons.Link else kindIcon(k), null, Modifier.size(18.dp)) },
+                label = {
+                    Text(
+                        stringResource(label), maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 14.sp),
+                    )
+                },
+            )
+        }
+    }
+}
+
+/**
+ * Po lewej na listach: miniatura (gdy jest) z małą ikoną rodzaju w rogu,
+ * a bez miniatury – zaokrąglony kontener w kolorze przewodnim z ikoną rodzaju.
+ */
+@Composable
+fun Leading(icon: ImageVector, thumb: ImageBitmap?, modifier: Modifier = Modifier) {
+    Box(modifier.size(width = 64.dp, height = 48.dp).clip(RoundedCornerShape(12.dp))) {
+        if (thumb != null) {
+            Image(thumb, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Box(
-                Modifier.weight(1f).heightIn(min = 44.dp)
-                    .background(if (on) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(11.dp))
-                    .clickable { onChange(k) },
+                Modifier.align(Alignment.BottomEnd).padding(3.dp).size(18.dp)
+                    .background(Color.Black.copy(alpha = 0.6f), CircleShape),
                 contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    (when (k) { "audio" -> "♪  "; "video" -> "▶  "; else -> "🔗  " }) + stringResource(label), fontSize = 15.sp,
-                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            ) { Icon(icon, null, Modifier.size(12.dp), tint = Color.White) }
+        } else {
+            Box(
+                Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) { Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer) }
         }
     }
 }
@@ -504,34 +594,27 @@ private fun shareFile(ctx: Context, e: Entry) {
     ctx.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
-/** Pozycja pobrania: ikona, tytuł, postęp albo szczegóły; dotknięcie otwiera plik. */
+/** Pozycja pobrania: miniatura albo ikona, tytuł, postęp albo szczegóły; dotknięcie otwiera plik. */
 @Composable
-private fun EntryCard(e: Entry, sync: Boolean) {
+private fun EntryCard(e: Entry, sync: Boolean, modifier: Modifier) {
     val ctx = LocalContext.current
     val tones = LocalTones.current
     var menu by remember { mutableStateOf(false) }
     val isLink = e.kind == "link"
     val ready = e.state == "done" && e.uri.isNotEmpty()
+    val thumb = if (isLink) null else rememberThumb(if (ready) e.uri else null, Thumbs.youtube(e.url, e.key))
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+        modifier = modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
             .clickable(enabled = ready || isLink) { if (isLink) Web.open(ctx, e.url) else openFile(ctx, e) }
             .padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 2.dp),
     ) {
-        Box(
-            Modifier.size(46.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            when (e.kind) {
-                "audio" -> Text("♪", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurface)
-                "link" -> Text("🔗", fontSize = 20.sp)
-                else -> Icon(Icons.Filled.PlayArrow, null, tint = MaterialTheme.colorScheme.onSurface)
-            }
-        }
+        Leading(kindIcon(e.kind), thumb)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                e.title.ifEmpty { shortLink(e.url) }, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 2,
+                e.title.ifEmpty { shortLink(e.url) }, style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium, maxLines = 2,
                 overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface,
             )
             val kindName = stringResource(when (e.kind) { "audio" -> R.string.fmt_audio; "link" -> R.string.fmt_link; else -> R.string.fmt_video })
@@ -545,14 +628,9 @@ private fun EntryCard(e: Entry, sync: Boolean) {
                     }
                     Text(label, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (e.state == "running" && e.pct in 1..99) {
-                        LinearProgressIndicator(
-                            progress = { e.pct / 100f }, modifier = Modifier.fillMaxWidth().padding(end = 10.dp),
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        )
+                        LinearProgressIndicator(progress = { e.pct / 100f }, modifier = Modifier.fillMaxWidth().padding(end = 10.dp))
                     } else {
-                        LinearProgressIndicator(
-                            Modifier.fillMaxWidth().padding(end = 10.dp), trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        )
+                        LinearProgressIndicator(Modifier.fillMaxWidth().padding(end = 10.dp))
                     }
                 }
                 "failed" -> {
@@ -561,7 +639,7 @@ private fun EntryCard(e: Entry, sync: Boolean) {
                         fontSize = 13.sp, color = tones.badFg, maxLines = 3,
                     )
                     TextButton(onClick = { Jobs.retry(ctx, e) }, contentPadding = PaddingValues(0.dp)) {
-                        Text(stringResource(R.string.retry), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.retry), fontWeight = FontWeight.SemiBold)
                     }
                 }
                 else -> {
@@ -612,5 +690,5 @@ private fun shortLink(u: String): String =
 
 @Composable
 fun Hint(text: String) {
-    Text(text, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

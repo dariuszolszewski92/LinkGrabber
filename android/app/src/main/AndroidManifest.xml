@@ -39,7 +39,7 @@
             android:name="com.google.mlkit.vision.DEPENDENCIES"
             android:value="barcode_ui" />
 
-        <!-- Ustawienia: kody QR, domyślny wybór, ręczne wysłanie linku -->
+        <!-- Ekran główny: zakładki Pobierz, Historia (baza z komputera) i Ustawienia -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -50,22 +50,12 @@
             </intent-filter>
         </activity>
 
-        <!-- Okienko z menu „Udostępnij” -->
-        <activity
-            android:name=".SettingsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.LinkGrabber" />
-
         <activity
             android:name=".LicensesActivity"
             android:exported="false"
             android:theme="@style/Theme.LinkGrabber" />
 
-        <activity
-            android:name=".DbActivity"
-            android:exported="false"
-            android:theme="@style/Theme.LinkGrabber" />
-
+        <!-- Okienko z menu „Udostępnij” -->
         <activity
             android:name=".ShareActivity"
             android:exported="true"

@@ -100,16 +100,18 @@ W aplikacji jest też pole **Wyślij link** – do wklejenia linku ze schowka.
 
 ### Linki i historia (baza wspólna z komputerem)
 
-Karta **Baza → Otwórz** pokazuje to samo co program na komputerze: zakładkę **Linki**, **Historię pobranych**
-i **Obserwowane** kanały, z wyszukiwaniem. Dotknij pozycji, żeby ją otworzyć, pobrać na telefon albo usunąć –
+Zakładka **Historia** na dolnym pasku pokazuje to samo co program na komputerze: **Linki**, **Historię pobranych**
+i **Obserwowane** kanały, z wyszukiwaniem i filtrami (Film, Muzyka, Strony). Dotknij pozycji, żeby otworzyć link;
+menu ⋮ pobiera ją na telefon. Przesunięcie w lewo usuwa (albo przestaje obserwować) – z możliwością cofnięcia;
 usunięcie znika też na komputerze. Pliki pobrane na telefonie trafiają do wspólnej historii i listy pobranych.
 
 Obie strony trzymają dane w lekkiej bazie SQLite i wymieniają tylko zmiany od ostatniego razu – w domowym Wi-Fi
 bezpośrednio z programem, poza domem przez Twój serwer. Synchronizacja działa sama (po otwarciu aplikacji, po
-pobraniu i co pół godziny); przycisk **Synchronizuj** robi to od razu. Wymaga nowszego LinkGrabbera na komputerze,
+pobraniu i co pół godziny); przeciągnięcie listy w dół robi to od razu. Wymaga nowszego LinkGrabbera na komputerze,
 a poza domem – zaktualizowanego serwera (program wgrywa nowe pliki przy ponownej instalacji serwera).
 
-Wygląd jest neutralny (szarości, jak strona na telefon) i sam przełącza się między jasnym i ciemnym trybem systemu.
+Wygląd to Material 3: na Androidzie 12+ kolory z tapety (Material You), na starszych pomarańczowo-złota paleta
+z ikony aplikacji. Jasny i ciemny motyw – jak w telefonie albo do wyboru w Ustawieniach.
 
 ---
 
@@ -203,16 +205,18 @@ Synchronizacja bazy: `POST <adres strony>sync` z JSON `{"dev", "after", "changes
 | Plik | Co robi |
 | --- | --- |
 | `app/src/main/java/.../ShareActivity.kt` | okienko z menu Udostępnij |
-| `app/src/main/java/.../MainActivity.kt` | ustawienia: kody QR, domyślny wybór, ręczne wysłanie |
+| `app/src/main/java/.../MainActivity.kt` | ekran główny: dolny pasek, zakładka Pobierz (wklej link, zapisane) |
+| `app/src/main/java/.../Settings.kt` | zakładka Ustawienia: kody QR, motyw, język, uprawnienia, informacje |
 | `app/src/main/java/.../Sender.kt` | wysyłka (najpierw Wi-Fi, potem serwer) |
 | `app/src/main/java/.../Work.kt` | pobieranie na telefon (yt-dlp) i wysyłka w tle |
 | `app/src/main/java/.../Uploader.kt` | wysyłanie pliku na komputer |
 | `app/src/main/java/.../Library.kt` | lista pobrań na telefonie |
 | `app/src/main/java/.../Db.kt` | baza SQLite i synchronizacja (jak `serwer/lgdb.py`) |
-| `app/src/main/java/.../DbActivity.kt` | ekran Linki / Historia / Obserwowane |
+| `app/src/main/java/.../History.kt` | zakładka Historia: Linki / Historia / Obserwowane |
+| `app/src/main/java/.../Thumbs.kt` | miniatury na listach |
 | `app/src/main/java/.../Links.kt` | wyłuskiwanie linków i rozpoznawanie kodów QR |
 | `app/src/main/java/.../Store.kt` | zapamiętane adresy i wybór |
-| `app/src/main/java/.../Theme.kt` | neutralne kolory, jasny i ciemny tryb |
+| `app/src/main/java/.../Theme.kt` | kolory (Material You / paleta z ikony), jasny i ciemny tryb |
 
 ---
 

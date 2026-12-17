@@ -163,4 +163,13 @@
     <string name="clip_out">Screenshot sent to the computer</string>
     <string name="clip_share">Shared screenshot clipboard</string>
     <string name="clip_share_help">A screenshot taken on the computer goes straight to the phone clipboard (and the Pictures/LinkGrabber folder), and a phone screenshot goes to the computer clipboard. Works on home Wi-Fi and through your server.</string>
+    <string name="nav_history">History</string>
+    <string name="filter_all">All</string>
+    <string name="filter_pages">Pages</string>
+    <string name="pull_hint">Pull down to refresh</string>
+    <string name="pull_sync">Pull the list down to sync with the computer</string>
+    <string name="removed">Removed</string>
+    <string name="unwatched">No longer following</string>
+    <string name="undo">Undo</string>
+    <string name="more_info">More information</string>
 </resources>
