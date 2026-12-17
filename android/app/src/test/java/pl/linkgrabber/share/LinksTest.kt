@@ -22,6 +22,24 @@ class LinksTest {
     }
 
     @Test
+    fun playlistVsSingleTrack() {
+        // playlista → wybór utworów
+        assertTrue(Links.isPlaylist("https://www.youtube.com/playlist?list=PLabc"))
+        assertTrue(Links.isPlaylist("https://music.youtube.com/playlist?list=OLAK5uy_abc"))
+        assertTrue(Links.isPlaylist("https://www.youtube.com/@kanal"))
+        assertTrue(Links.isPlaylist("https://soundcloud.com/artysta/sets/album"))
+        assertTrue(Links.isPlaylist("https://artysta.bandcamp.com/album/plyta"))
+        // utwór (także odtwarzany z playlisty) → jeden plik
+        assertTrue(!Links.isPlaylist("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1"))
+        assertTrue(!Links.isPlaylist("https://youtu.be/dQw4w9WgXcQ?list=PLabc"))
+        assertTrue(!Links.isPlaylist("https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RDAMVM"))
+        assertTrue(!Links.isPlaylist("https://soundcloud.com/artysta/utwor"))
+        assertTrue(!Links.isPlaylist("https://www.tiktok.com/@a/video/1"))
+        assertEquals("https://www.youtube.com/@kanal/videos", Links.playlistSource("https://www.youtube.com/@kanal/"))
+        assertEquals("https://www.youtube.com/playlist?list=PLabc", Links.playlistSource("https://www.youtube.com/playlist?list=PLabc"))
+    }
+
+    @Test
     fun extractNone() {
         assertTrue(Links.extract("bez linku", null).isEmpty())
     }

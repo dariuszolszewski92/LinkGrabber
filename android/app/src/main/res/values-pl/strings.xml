@@ -175,4 +175,11 @@
     <string name="unwatched">Już nie obserwujesz</string>
     <string name="undo">Cofnij</string>
     <string name="more_info">Więcej informacji</string>
+    <string name="pl_loading">Wczytuję playlistę…</string>
+    <string name="pl_failed">Nie udało się wczytać playlisty. Sprawdź link albo połączenie z internetem.</string>
+    <string name="pl_default">Playlista</string>
+    <string name="pl_selected">Zaznaczono %1$d z %2$d</string>
+    <string name="pl_all">Zaznacz wszystko</string>
+    <string name="pl_none">Odznacz wszystko</string>
+    <string name="pl_download">Pobierz (%1$d)</string>
 </resources>

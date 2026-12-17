@@ -250,10 +250,10 @@ private fun Splash(done: () -> Unit) {
     }
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.4f
     val bg = ImageBitmap.imageResource(R.drawable.witraz)
-    val cardBg = if (dark) Color(0xE61E1712) else Color(0xEBFFF8EF)
-    val ink = if (dark) Color(0xFFF3E3D3) else Color(0xFF4A2C1A)
-    val sub = if (dark) Color(0xFFCDB49E) else Color(0xFF7A5A44)
-    Box(Modifier.fillMaxSize().witraz(bg, if (dark) Color(0xFF15100C) else Color(0xFFF4E6D4)), contentAlignment = Alignment.Center) {
+    val cardBg = if (dark) Color(0xE6181818) else Color(0xEBFFF8EF)
+    val ink = if (dark) Color(0xFFEDEDED) else Color(0xFF4A2C1A)
+    val sub = if (dark) Color(0xFFB4B4B4) else Color(0xFF7A5A44)
+    Box(Modifier.fillMaxSize().witraz(bg, if (dark) Color(0xFF0C0C0C) else Color(0xFFF4E6D4)), contentAlignment = Alignment.Center) {
         Column(
             Modifier.padding(horizontal = 28.dp).widthIn(max = 420.dp).fillMaxWidth()
                 .scale(0.94f + 0.06f * a.value).alpha(a.value)
@@ -367,9 +367,13 @@ private fun Home(store: Store, clipUrl: String?, resumed: Int) {
 
     fun done(u: List<String>) { store.lastUrl = u.first(); text = "" }
 
+    // link do playlisty: najpierw okno z wyborem utworów; link do utworu – od razu jeden plik
+    val ask = remember { PlaylistAsk() }
+    PlaylistAskHost(ask)
+
     fun download() {
         val u = urls() ?: return
-        u.forEach { Jobs.download(ctx, it, kind) }
+        ask.start(ctx, u, kind)
         done(u)
         note = null
     }

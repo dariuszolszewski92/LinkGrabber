@@ -5,7 +5,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -13,7 +12,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// Android 12+: kolory z tapety (Material You). Starsze: własna paleta z koloru ikony (pomarańcz → złoto).
+// Jasny: na Androidzie 12+ kolory z tapety (Material You), na starszych własna paleta z koloru ikony.
 private val Light = lightColorScheme(
     primary = Color(0xFF8B5000), onPrimary = Color.White,
     primaryContainer = Color(0xFFFFDCBE), onPrimaryContainer = Color(0xFF2C1600),
@@ -34,31 +33,34 @@ private val Light = lightColorScheme(
     surfaceContainerHighest = Color(0xFFEFE0D6),
 )
 
+// Ciemny: prawdziwie ciemny i neutralny (grafit, bez brązowych/fioletowych odcieni z tapety),
+// a kolor marki – bursztyn z ikony – tylko jako akcent. Kontenery zostają ciemne, nie pastelowe.
 private val Dark = darkColorScheme(
-    primary = Color(0xFFFFB870), onPrimary = Color(0xFF4A2800),
-    primaryContainer = Color(0xFF693C00), onPrimaryContainer = Color(0xFFFFDCBE),
-    secondary = Color(0xFFE1C1A4), onSecondary = Color(0xFF402C18),
-    secondaryContainer = Color(0xFF59422C), onSecondaryContainer = Color(0xFFFFDCBE),
-    tertiary = Color(0xFFC0CC9A), onTertiary = Color(0xFF2B3410),
-    tertiaryContainer = Color(0xFF414B24), onTertiaryContainer = Color(0xFFDCE8B4),
-    error = Color(0xFFFFB4AB), onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A), onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF19120C), onBackground = Color(0xFFEFE0D6),
-    surface = Color(0xFF19120C), onSurface = Color(0xFFEFE0D6),
-    surfaceVariant = Color(0xFF51443A), onSurfaceVariant = Color(0xFFD5C3B5),
-    outline = Color(0xFF9E8E81), outlineVariant = Color(0xFF51443A),
-    inverseSurface = Color(0xFFEFE0D6), inverseOnSurface = Color(0xFF372F28), inversePrimary = Color(0xFF8B5000),
-    surfaceDim = Color(0xFF19120C), surfaceBright = Color(0xFF403830),
-    surfaceContainerLowest = Color(0xFF130D07), surfaceContainerLow = Color(0xFF211A14),
-    surfaceContainer = Color(0xFF261E18), surfaceContainerHigh = Color(0xFF302822),
-    surfaceContainerHighest = Color(0xFF3C332C),
+    primary = Color(0xFFF2A54A), onPrimary = Color(0xFF1C1206),
+    primaryContainer = Color(0xFF33281B), onPrimaryContainer = Color(0xFFF6CF9E),
+    secondary = Color(0xFFC2C2C2), onSecondary = Color(0xFF1A1A1A),
+    secondaryContainer = Color(0xFF2E2E2E), onSecondaryContainer = Color(0xFFE6E6E6),
+    tertiary = Color(0xFFAEB8C0), onTertiary = Color(0xFF181C20),
+    tertiaryContainer = Color(0xFF262B30), onTertiaryContainer = Color(0xFFDCE2E7),
+    error = Color(0xFFF2B8B5), onError = Color(0xFF601410),
+    errorContainer = Color(0xFF4A1C1A), onErrorContainer = Color(0xFFF9DEDC),
+    background = Color(0xFF101010), onBackground = Color(0xFFE6E6E6),
+    surface = Color(0xFF101010), onSurface = Color(0xFFE6E6E6),
+    surfaceVariant = Color(0xFF2A2A2A), onSurfaceVariant = Color(0xFFB4B4B4),
+    outline = Color(0xFF707070), outlineVariant = Color(0xFF383838),
+    inverseSurface = Color(0xFFE6E6E6), inverseOnSurface = Color(0xFF1E1E1E), inversePrimary = Color(0xFF8B5000),
+    surfaceTint = Color(0xFF101010),
+    surfaceDim = Color(0xFF101010), surfaceBright = Color(0xFF363636),
+    surfaceContainerLowest = Color(0xFF0A0A0A), surfaceContainerLow = Color(0xFF161616),
+    surfaceContainer = Color(0xFF1B1B1B), surfaceContainerHigh = Color(0xFF232323),
+    surfaceContainerHighest = Color(0xFF2C2C2C),
 )
 
 @Immutable
 data class Tones(val okBg: Color, val okFg: Color, val badBg: Color, val badFg: Color)
 
 private val LightTones = Tones(Color(0xFFE7F4EA), Color(0xFF1D6B34), Color(0xFFFBEAEA), Color(0xFFA1261D))
-private val DarkTones = Tones(Color(0xFF15301C), Color(0xFF86D69A), Color(0xFF3A1714), Color(0xFFFF9D92))
+private val DarkTones = Tones(Color(0xFF17261B), Color(0xFF8FD3A0), Color(0xFF2E1817), Color(0xFFF2A099))
 
 val LocalTones = staticCompositionLocalOf { LightTones }
 
@@ -82,8 +84,8 @@ fun LgTheme(content: @Composable () -> Unit) {
         )
     } else emptyArray()
     val colors = when {
-        Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-        dark -> Dark
+        dark -> Dark        // ciemny zawsze własny – kolory z tapety dawały ciemny „niby-ciemny”, z kolorowym nalotem
+        Build.VERSION.SDK_INT >= 31 -> dynamicLightColorScheme(ctx)
         else -> Light
     }
     // ikony paska stanu i nawigacji dopasowane do motywu także po zmianie motywu w Ustawieniach

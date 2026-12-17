@@ -47,12 +47,20 @@ class ShareActivity : LgActivity() {
     private var urls: List<String> = emptyList()
     private val phoneStarted = mutableStateOf(false)
     private val savedLink = mutableStateOf(false)
+    private val ask = PlaylistAsk()
+    private var started = 0
 
-    /** „Pobierz”: pobieranie w tle, postęp widać w aplikacji. */
+    /** „Pobierz”: pobieranie w tle, postęp widać w aplikacji. Playlista – najpierw wybór utworów. */
     private fun phone(kind: String) {
-        urls.forEach { Jobs.download(this, it, kind) }
+        started = ask.start(this, urls, kind)
         savedLink.value = kind == "link"
-        phoneStarted.value = true
+        if (!ask.waiting) phoneStarted.value = true
+    }
+
+    /** Po oknie wyboru: gdy coś zlecono – komunikat jak zwykle; anulowane – okienko zostaje. */
+    private fun picked(n: Int) {
+        started += n
+        if (!ask.waiting && started > 0) phoneStarted.value = true
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,6 +74,7 @@ class ShareActivity : LgActivity() {
         val store = Store(this)
         setContent {
             LgTheme {
+                PlaylistAskHost(ask, ::picked)
                 ShareSheet(
                     urls = urls,
                     store = store,

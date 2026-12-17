@@ -209,6 +209,10 @@ EN = {
     "Zaznacz coś na liście": "Select something on the list",
     "Wczytuję…": "Loading…",
     "Już jest na liście": "Already on the list",
+    "Dodano sam utwór – link pochodzi z playlisty. Całą playlistę wczytasz prawym przyciskiem → „Wczytaj całą playlistę”.":
+        "Added just this item – the link came from a playlist. To load the whole playlist, right-click → “Load the whole playlist”.",
+    "☰  Wczytaj całą playlistę": "☰  Load the whole playlist",
+    "Zaznacz pozycję dodaną z linku do playlisty": "Select an item that was added from a playlist link",
     "Brak materiału do pobrania – link zapisany w zakładce Linki":
         "Nothing to download – link saved in the Links tab",
     "Błąd: {e}": "Error: {e}",
@@ -1605,6 +1609,38 @@ def resolve_share(url):
     return final if final.startswith("http") and not SHARE_RE.match(final) else url
 
 
+# Link do filmu „z playlisty” (watch?v=…&list=…, youtu.be/…?list=…, YouTube Music, miksy RD…) – to jeden
+# utwór, który ktoś akurat odtwarzał w ramach playlisty. yt-dlp domyślnie wczytuje wtedy CAŁĄ playlistę
+# (miks potrafi mieć setki pozycji), co zapycha listę pobierania. Bierzemy sam utwór; całą playlistę
+# można dociągnąć z menu pod prawym przyciskiem.
+YT_HOST_RE = re.compile(r"^(?:www\.|m\.|music\.)?(?:youtube\.com|youtube-nocookie\.com|youtu\.be)$", re.I)
+PL_PARAMS = ("list", "index", "start_radio", "pp", "playnext", "rv")
+
+
+def split_playlist(url):
+    """(adres samego utworu, adres z playlistą) – albo (url, None), gdy link nie jest „utworem z playlisty”."""
+    import urllib.parse
+    try:
+        u = urllib.parse.urlsplit(url)
+    except ValueError:
+        return url, None
+    if not YT_HOST_RE.match(u.hostname or ""):
+        return url, None
+    q = urllib.parse.parse_qsl(u.query, keep_blank_values=True)
+    if not any(k == "list" and v for k, v in q):
+        return url, None
+    host = (u.hostname or "").lower()
+    if host == "youtu.be":
+        has_video = re.fullmatch(r"/[\w-]{11}/?", u.path) is not None
+    else:
+        has_video = any(k == "v" and re.fullmatch(r"[\w-]{11}", v) for k, v in q) \
+            or re.match(r"/(?:shorts|live|embed)/[\w-]{11}", u.path) is not None
+    if not has_video:               # sam link do playlisty (…/playlist?list=…) – to jest playlista
+        return url, None
+    rest = [(k, v) for k, v in q if k not in PL_PARAMS]
+    return urllib.parse.urlunsplit(u._replace(query=urllib.parse.urlencode(rest))), url
+
+
 # Facebook bez logowania podaje tytuł „1.4M views · 7K reactions | <cały opis> | <autor>”,
 # a po zalogowaniu (cookies) – samo „Facebook”. Pierwszy daje za długą nazwę pliku (Windows odrzuca zapis),
 # drugi – tę samą nazwę dla wszystkich rolek autora (pliki się nadpisują, zostaje obraz bez dźwięku).
@@ -2727,7 +2763,8 @@ class QuietLogger:
 class Item:
     """Pozycja listy pobierania. state: '' | queued | running | paused | done | error."""
     FIELDS = ("url", "title", "vid", "extractor", "duration", "thumb", "playlist",
-              "checked", "state", "kind", "choice", "pct", "err", "index", "section", "split", "path")
+              "checked", "state", "kind", "choice", "pct", "err", "index", "section", "split", "path",
+              "pl_url")
 
     def __init__(self, url, title, vid, extractor, duration, thumb, formats=None, playlist=None):
         self.url = url
@@ -2755,6 +2792,7 @@ class Item:
         self.files = []         # wszystkie pliki z pobrania (np. rozdziały) – do skopiowania na telefon
         self.phone = ""         # "" / copy / ok / fail – kopiowanie na telefon
         self.retries = 0
+        self.pl_url = None      # link „utwór z playlisty”, z którego dodano samą pozycję – do „Wczytaj całą playlistę”
 
     @property
     def key(self):
@@ -2774,7 +2812,7 @@ class Item:
     def from_dict(cls, d):
         it = cls(d.get("url"), d.get("title"), d.get("vid"), d.get("extractor"), d.get("duration"),
                  d.get("thumb"), playlist=d.get("playlist"))
-        for k in ("checked", "state", "kind", "choice", "pct", "err", "index", "section", "split", "path"):
+        for k in ("checked", "state", "kind", "choice", "pct", "err", "index", "section", "split", "path", "pl_url"):
             if d.get(k) is not None:
                 setattr(it, k, d[k])
         if it.state in ("queued", "running"):
@@ -3177,6 +3215,7 @@ class App:
         m.add_command(label=T("⬇  Pobierz jako wideo"), command=lambda: self.download_selected("video"))
         m.add_command(label=T("✂  Pobierz fragment…"), command=self.download_fragment)
         m.add_command(label=T("☰  Podziel na rozdziały"), command=self.download_chapters)
+        m.add_command(label=T("☰  Wczytaj całą playlistę"), command=self.load_whole_playlist)
         m.add_separator()
         m.add_command(label=T("⏸  Wstrzymaj"), command=lambda: self.pause(self.selected_items()))
         m.add_command(label=T("▶  Wznów"), command=lambda: self.resume(self.selected_items()))
@@ -3884,15 +3923,36 @@ class App:
             threading.Thread(target=self._analyze_worker, args=(u,), daemon=True).start()
         self.url_var.set("")
 
-    def _analyze_worker(self, url):
+    def _analyze_worker(self, url, whole=False):
         with self.an_sem:
-            self._analyze(url)
+            self._analyze(url, whole)
 
-    def _analyze(self, url):
+    def load_whole_playlist(self):
+        """Menu: dla pozycji dodanych z linku „utwór z playlisty” – wczytaj całą tę playlistę."""
+        srcs = []
+        for it in self.selected_items():
+            if it.pl_url and it.pl_url not in srcs:
+                srcs.append(it.pl_url)
+        if not srcs:
+            self.info_var.set(T("Zaznacz pozycję dodaną z linku do playlisty"))
+            return
+        for u in srcs:
+            if u in self.pl_src.values():
+                self.info_var.set(T("Już jest na liście"))
+                continue
+            self.info_var.set(T("Wczytuję…"))
+            threading.Thread(target=self._analyze_worker, args=(u, True), daemon=True).start()
+
+    def _analyze(self, url, whole=False):
         opts = self.base_opts()
         opts["extract_flat"] = "in_playlist"
         opts["lazy_playlist"] = False
         src = resolve_share(url) if SHARE_RE.match(url) else url
+        pl_url = None
+        if not whole:
+            src, pl_url = split_playlist(src)
+        if pl_url:
+            opts["noplaylist"] = True
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:
                 info = ydl.extract_info(src, download=False)
@@ -3942,6 +4002,7 @@ class App:
             it = Item(page, title, info.get("id"), ek, info.get("duration"), pick_thumb(info),
                       formats=info.get("formats"))
             it.checked = True
+            it.pl_url = pl_url
             if url in self.auto_urls:   # z telefonu: True albo format wybrany w aplikacji
                 it.auto = self.auto_urls.pop(url) or True
             self.ui_q.put(("single", it))
@@ -5000,7 +5061,9 @@ class App:
                         self.tree.selection_set(dup.iid)
                         return
                     self.add_item(data)
-                    self.info_var.set("")
+                    self.info_var.set(T("Dodano sam utwór – link pochodzi z playlisty. Całą playlistę "
+                                        "wczytasz prawym przyciskiem → „Wczytaj całą playlistę”.")
+                                      if data.pl_url else "")
                     self.update_count()
                     self.tree.see(data.iid)
                     if data.auto:           # z telefonu – od razu do pobierania

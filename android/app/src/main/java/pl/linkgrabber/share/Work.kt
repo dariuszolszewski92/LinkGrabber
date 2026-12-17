@@ -203,6 +203,7 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             withContext(Dispatchers.IO) { Ytdl.ensure(app) }
             val req = YoutubeDLRequest(e.url).apply {
                 addOption("--no-playlist")
+                addOption("--playlist-items", "1")    // nierozpoznana playlista: jeden plik, nie cała w tle
                 addOption("--newline")
                 addOption("--progress")
                 addOption("--no-mtime")
