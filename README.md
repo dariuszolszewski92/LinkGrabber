@@ -23,7 +23,6 @@ historią i pobranymi plikami.
 | ![Ekran główny](docs/screenshots/pl/android-main.png) | ![Udostępnij](docs/screenshots/pl/android-share.png) | ![Linki i historia](docs/screenshots/pl/android-links.png) | ![Ustawienia](docs/screenshots/pl/android-settings.png) |
 
 Na zrzutach są wyłącznie dane pokazowe: otwarte filmy Blender Foundation (CC BY) i artykuły z Wikipedii.
-Zrzuty w pełnym rozmiarze do Google Play: [docs/screenshots/google-play](docs/screenshots/google-play).
 
 ## Co jest w repozytorium
 

@@ -21,6 +21,9 @@ __pycache__/
 /android/*.apk
 /android/*.aab
 
+# Materiały do sklepu z aplikacjami – lokalnie, do czasu publikacji aplikacji w sklepie
+/docs/screenshots/google-play/
+
 # Klucze podpisu
 *.jks
 *.keystore

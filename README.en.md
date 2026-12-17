@@ -39,7 +39,6 @@ history and downloaded files.
 | ![Main screen](docs/screenshots/en/android-main.png) | ![Share](docs/screenshots/en/android-share.png) | ![Links and history](docs/screenshots/en/android-links.png) | ![Settings](docs/screenshots/en/android-settings.png) |
 
 The screenshots show demo data only: open movies by the Blender Foundation (CC BY) and Wikipedia articles.
-Full-size Google Play screenshots are in [docs/screenshots/google-play](docs/screenshots/google-play).
 
 ## What's in the repository
 

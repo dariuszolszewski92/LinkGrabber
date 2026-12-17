@@ -35,7 +35,7 @@ Wymagania: Android 10 lub nowszy, usługi Google Play (do skanowania kodu QR).
 3. Android zapyta o zgodę na instalację z tego źródła: **Ustawienia → Zezwalaj z tego źródła**, wróć i wybierz
    **Zainstaluj**.
 4. Jeśli Google Play Protect pokaże ostrzeżenie o nieznanej aplikacji, wybierz **Więcej szczegółów → Zainstaluj mimo to**
-   (aplikacja nie pochodzi ze Sklepu Play, bo budujesz ją sam).
+   (to normalne przy instalacji z pliku APK, który budujesz sam).
 
 Z komputera można też zainstalować przez kabel (włączone debugowanie USB w opcjach programisty):
 
