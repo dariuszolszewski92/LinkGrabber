@@ -1,5 +1,13 @@
 # LinkGrabber na Androida
 
+*Polski · [English](README.en.md)*
+
+<p>
+  <img src="../docs/screenshots/pl/android-main.png" width="200" alt="Ekran główny">
+  <img src="../docs/screenshots/pl/android-share.png" width="200" alt="Okienko Udostępnij">
+  <img src="../docs/screenshots/pl/android-links.png" width="200" alt="Linki i historia">
+</p>
+
 Mała aplikacja, która dodaje **LinkGrabbera do menu „Udostępnij”** na telefonie (TikTok, YouTube, Facebook,
 przeglądarka i inne). Udostępniony link trafia do programu LinkGrabber na komputerze:
 
@@ -19,8 +27,9 @@ Wymagania: Android 10 lub nowszy, usługi Google Play (do skanowania kodu QR).
 
 ## Instalacja na telefonie
 
-1. Skopiuj plik **`LinkGrabber.apk`** (w tym folderze, ok. 58 MB – dla telefonów z procesorem 64-bitowym, czyli
-   prawie wszystkich) na telefon. Dla bardzo starych telefonów 32-bitowych jest `LinkGrabber-starsze-telefony.apk`.
+1. Pobierz plik APK z zakładki [Releases](https://github.com/dariuszolszewski92/LinkGrabber/releases) (`…-arm64-v8a…`,
+   ok. 58 MB – dla telefonów z procesorem 64-bitowym, czyli prawie wszystkich; `…-armeabi-v7a…` dla bardzo starych
+   telefonów 32-bitowych) i przenieś go na telefon albo pobierz od razu na telefonie.
    Przenieś go kablem USB, przez Dysk Google albo komunikator (na e-mail plik jest za duży).
 2. Na telefonie otwórz plik (np. w aplikacji *Pliki* → *Pobrane*).
 3. Android zapyta o zgodę na instalację z tego źródła: **Ustawienia → Zezwalaj z tego źródła**, wróć i wybierz

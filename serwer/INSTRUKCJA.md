@@ -1,5 +1,7 @@
 # LinkGrabber Relay – linki z telefonu także poza domem
 
+*Polski · [English](INSTRUCTIONS.en.md)*
+
 Z telefonu możesz wysłać do LinkGrabbera **dowolny link**: film, muzykę, artykuł, przepis albo produkt ze sklepu.
 Na stronie w telefonie wybierasz:
 

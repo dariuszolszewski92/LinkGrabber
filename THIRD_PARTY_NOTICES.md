@@ -1,5 +1,7 @@
 # Składniki innych autorów / Third-party components
 
+*Polski · [English](THIRD_PARTY_NOTICES.en.md)*
+
 LinkGrabber korzysta z programów i bibliotek innych autorów. Każdy z nich jest udostępniany na własnej licencji.
 Pełne spisy z tekstami licencji generują skrypty, więc zgadzają się z tym, co faktycznie trafia do użytkownika:
 

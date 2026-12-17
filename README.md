@@ -4,7 +4,26 @@ Pobieranie muzyki i filmów oraz zbieranie linków z YouTube i ponad 1700 innych
 Program na Windows i aplikacja na Androida. Każda działa samodzielnie, a po sparowaniu kodem QR wymieniają się linkami,
 historią i pobranymi plikami.
 
-*English summary below.*
+*Polski · [English](README.en.md)*
+
+<p>
+  <img src="docs/screenshots/pl/windows-download.png" width="560" alt="LinkGrabber na Windows – zakładka Pobieranie">
+  <img src="docs/screenshots/pl/android-main.png" width="190" alt="LinkGrabber na Androida – ekran główny">
+</p>
+
+## Zrzuty ekranu
+
+| Windows | |
+|---|---|
+| ![Pobieranie](docs/screenshots/pl/windows-download.png) | ![Linki](docs/screenshots/pl/windows-links.png) |
+| ![Ustawienia](docs/screenshots/pl/windows-settings.png) | ![O programie](docs/screenshots/pl/windows-about.png) |
+
+| Android | | | |
+|---|---|---|---|
+| ![Ekran główny](docs/screenshots/pl/android-main.png) | ![Udostępnij](docs/screenshots/pl/android-share.png) | ![Linki i historia](docs/screenshots/pl/android-links.png) | ![Ustawienia](docs/screenshots/pl/android-settings.png) |
+
+Na zrzutach są wyłącznie dane pokazowe: otwarte filmy Blender Foundation (CC BY) i artykuły z Wikipedii.
+Zrzuty w pełnym rozmiarze do Google Play: [docs/screenshots/google-play](docs/screenshots/google-play).
 
 ## Co jest w repozytorium
 
@@ -16,6 +35,7 @@ historią i pobranymi plikami.
 | `android/` | aplikacja na Androida (Kotlin + Jetpack Compose), opis w [android/README.md](android/README.md) |
 | `serwer/` | opcjonalny własny serwer pośredniczący (linki z telefonu poza domem), opis w [serwer/INSTRUKCJA.md](serwer/INSTRUKCJA.md) |
 | `tests/` | testy |
+| `docs/` | zrzuty ekranu i notatki do wydania |
 
 ## Instalacja
 
@@ -83,6 +103,8 @@ użytkownik.
 ---
 
 ## English
+
+Full English version: [README.en.md](README.en.md).
 
 LinkGrabber downloads music and videos and collects links from YouTube and 1700+ other sites. It ships as
 a Windows program (`LinkGrabber.pyw`, installer in `instalator/`) and an Android app (`android/`). Each works on its

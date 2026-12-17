@@ -56,6 +56,7 @@ private fun LicensesScreen(onBack: () -> Unit) {
         // ok. 200 KB tekstu – akapitami, żeby lista przewijała się płynnie
         parts = withContext(Dispatchers.IO) {
             ctx.assets.open("licencje.txt").bufferedReader().use { it.readText() }.split(Regex("\n\\s*\n"))
+                .filter { it.isNotBlank() }
         }
     }
     val source = stringResource(R.string.source_url)
@@ -80,8 +81,13 @@ private fun LicensesScreen(onBack: () -> Unit) {
                 SelectionContainer {
                     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                         items(parts) { p ->
+                            // zwykły akapit – jedna płynnie zawijana linia; wcięte listy i tabele – bez zmian, stała szerokość znaków
+                            val lines = p.trim('\n').lines()
+                            val table = lines.any { it.startsWith(" ") || it.startsWith("=") || it.startsWith("---") }
                             Text(
-                                p.trimEnd(), fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 15.sp,
+                                if (table) p.trim('\n').trimEnd() else lines.joinToString(" ") { it.trim() },
+                                fontFamily = if (table) FontFamily.Monospace else FontFamily.Default,
+                                fontSize = if (table) 11.sp else 13.sp, lineHeight = if (table) 15.sp else 18.sp,
                                 color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(vertical = 6.dp),
                             )
                         }
