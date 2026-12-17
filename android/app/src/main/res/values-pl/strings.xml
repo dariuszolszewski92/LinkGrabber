@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ekran startowy i główny -->
+    <string name="splash_tagline">Filmy i muzyka z linku</string>
+    <string name="new_title">Co chcesz pobrać?</string>
+    <string name="home_hint">Wklej link</string>
+    <string name="paste_short">Wklej</string>
+    <string name="clear">Wyczyść</string>
+    <string name="fmt_audio">Muzyka</string>
+    <string name="fmt_video">Film</string>
+    <string name="download">Pobierz</string>
+    <string name="downloads">Zapisane</string>
+    <string name="empty_title">Nic tu jeszcze nie ma</string>
+    <string name="empty_text">Wklej link powyżej i wybierz Muzyka, Film albo Link. Możesz też w innej aplikacji wybrać Udostępnij → LinkGrabber.</string>
+    <string name="settings">Ustawienia</string>
+    <string name="back">Wróć</string>
+    <string name="more">Więcej</string>
+    <string name="open">Otwórz</string>
+    <string name="share">Udostępnij</string>
+    <string name="cancel">Anuluj</string>
+    <string name="remove_item">Usuń z listy</string>
+    <string name="retry">Spróbuj ponownie</string>
+    <string name="close">Zamknij</string>
+    <string name="no_player">Nie masz aplikacji, która otworzy ten plik.</string>
+    <string name="file_missing">Tego pliku już nie ma w telefonie.</string>
+
+    <!-- stan pobierania -->
+    <string name="st_queued">Czeka na internet…</string>
+    <string name="st_preparing">Przygotowywanie…</string>
+    <string name="st_running">Pobieranie… %1$d%%</string>
+    <string name="st_finishing">Zapisywanie…</string>
+    <string name="st_failed">Nie udało się</string>
+    <string name="st_synced">też na komputerze</string>
+    <string name="st_waiting">trafi na komputer w domu</string>
+    <string name="err_login">serwis chwilowo nie pozwala pobrać. Spróbuj później.</string>
+    <string name="err_unsupported">tego linku nie da się pobrać.</string>
+    <string name="err_network">brak internetu.</string>
+    <string name="err_gone">film jest prywatny albo został usunięty.</string>
+    <string name="err_other">spróbuj ponownie za chwilę.</string>
+
+    <!-- okienko „Udostępnij” -->
+    <string name="res_no_link">W udostępnionym tekście nie ma linku.</string>
+    <string name="to_phone_started">Pobieranie rozpoczęte.</string>
+    <string name="show_progress">Pokaż postęp</string>
+    <string name="more_links">+ jeszcze %1$d</string>
+    <string name="to_phone_audio">Muzyka</string>
+    <string name="to_phone_video">Film</string>
+
+    <!-- komputer (opcjonalnie) -->
+    <string name="to_pc">Wyślij na komputer…</string>
+    <string name="dl_pc">Pobierz na komputerze</string>
+    <string name="save_only">Zapisz tylko link</string>
+    <string name="save">Zapisz</string>
+    <string name="save_dl">Zapisz i pobierz</string>
+    <string name="sending">Wysyłanie…</string>
+    <string name="res_ok">Wysłane. Komputer pobierze plik.</string>
+    <string name="res_saved">Wysłane. Link jest w programie na komputerze.</string>
+    <string name="res_bad">To nie wygląda na link.</string>
+    <string name="res_no_target">Aplikacja nie jest połączona z komputerem.</string>
+    <string name="res_failed">Nie udało się połączyć z komputerem. Sprawdź, czy LinkGrabber jest na nim włączony.</string>
+    <string name="res_gone">Połączenie z komputerem wygasło. Połącz ponownie w Ustawieniach.</string>
+    <string name="via_local">w domu</string>
+    <string name="via_relay">przez Twój serwer</string>
+
+    <!-- ustawienia -->
+    <string name="sec_look">Wygląd</string>
+    <string name="theme">Motyw</string>
+    <string name="theme_light">Jasny</string>
+    <string name="theme_dark">Ciemny</string>
+    <string name="language">Język</string>
+    <string name="opt_system">Jak w telefonie</string>
+    <string name="lang_pl">Polski</string>
+    <string name="lang_en">English</string>
+    <string name="sec_pc">Komputer (opcjonalnie)</string>
+    <string name="pc_help">Aplikacja działa samodzielnie. Jeśli masz LinkGrabbera na komputerze, możesz go połączyć – wtedy wyślesz link do pobrania na komputerze i zobaczysz wspólną historię.</string>
+    <string name="local">W domu (Wi-Fi)</string>
+    <string name="relay">Poza domem</string>
+    <string name="not_set">nie połączono</string>
+    <string name="connected">połączono</string>
+    <string name="disconnect">Odłącz</string>
+    <string name="scan">Połącz (kod QR)</string>
+    <string name="check">Sprawdź</string>
+    <string name="conn_help">Na komputerze otwórz LinkGrabber → „Z telefonu” i zeskanuj kod, który się pokaże.</string>
+    <string name="scan_saved">Połączono z komputerem.</string>
+    <string name="scan_bad">To nie jest kod z LinkGrabbera. Zeskanuj kod z okna „Z telefonu”.</string>
+    <string name="scan_failed">Nie udało się uruchomić aparatu.</string>
+    <string name="check_ok">działa</string>
+    <string name="check_fail">komputer nie odpowiada</string>
+    <string name="check_gone">połącz ponownie</string>
+    <string name="sync_files">Kopiuj pobrane pliki na komputer, gdy jestem w domu</string>
+    <string name="db_open_screen">Linki i historia z komputera</string>
+    <string name="sec_about">Informacje</string>
+    <string name="version">Wersja</string>
+    <string name="author">Autor</string>
+    <string name="author_name">Dariusz Olszewski</string>
+    <string name="perms">Uprawnienia</string>
+    <string name="perm_net">Internet</string>
+    <string name="perm_netstate">Stan sieci – żeby zacząć pobieranie, gdy wróci internet</string>
+    <string name="perm_bg">Praca w tle</string>
+    <string name="perm_none">Pliki zapisują się w folderach Muzyka/LinkGrabber, Filmy/LinkGrabber i Obrazy/LinkGrabber. Aplikacja nie ma dostępu do kontaktów ani lokalizacji.</string>
+    <string name="credits">Do pobierania aplikacja używa darmowych programów yt-dlp i FFmpeg.</string>
+    <string name="copyright">© 2026 Dariusz Olszewski</string>
+    <string name="license_line">Wolne oprogramowanie na licencji GNU GPL v3 lub nowszej. Bez gwarancji.</string>
+    <string name="licenses">Licencje open source</string>
+    <string name="source_code">Kod źródłowy</string>
+
+    <!-- powiadomienia systemowe (pokazuje je Android podczas pobierania) -->
+    <string name="ch_progress">Pobieranie</string>
+    <string name="ch_done">Pobrane pliki</string>
+    <string name="dl_preparing">Przygotowywanie…</string>
+    <string name="dl_audio">Pobieranie muzyki</string>
+    <string name="dl_video">Pobieranie filmu</string>
+    <string name="dl_done">Pobrano</string>
+    <string name="dl_failed">Nie udało się pobrać</string>
+    <string name="sync_title">Kopiowanie na komputer</string>
+    <string name="remove">Usuń</string>
+
+    <!-- linki i historia z komputera -->
+    <string name="db_title">Linki i historia</string>
+    <string name="db_sync">Odśwież</string>
+    <string name="db_syncing">Odświeżanie…</string>
+    <string name="db_synced">Odświeżono %1$s</string>
+    <string name="db_synced_now">Odświeżono przed chwilą</string>
+    <string name="db_unsupported">Zaktualizuj LinkGrabbera na komputerze, żeby zobaczyć tu linki i historię.</string>
+    <string name="db_no_target">Najpierw połącz aplikację z komputerem w Ustawieniach.</string>
+    <string name="db_failed">Nie udało się połączyć z komputerem.</string>
+    <string name="db_links">Linki</string>
+    <string name="db_history">Historia</string>
+    <string name="db_watch">Obserwowane</string>
+    <string name="db_search">Szukaj</string>
+    <string name="db_empty">Na razie pusto.</string>
+    <string name="db_on_phone">na telefonie</string>
+    <string name="db_watch_audio">nowe jako muzyka</string>
+    <string name="db_watch_video">nowe jako film</string>
+    <string name="db_open">Otwórz link</string>
+    <string name="db_dl_audio">Pobierz muzykę</string>
+    <string name="db_dl_video">Pobierz film</string>
+    <string name="db_unwatch">Przestań obserwować</string>
+    <string name="just_now">przed chwilą</string>
+    <string name="fmt_link">Link</string>
+    <string name="save_link">Zapisz link</string>
+    <string name="link_saved">Link zapisany.</string>
+    <string name="open_page">Otwórz w przeglądarce</string>
+    <string name="share_link">Udostępnij link</string>
+    <string name="dl_as_audio">Pobierz jako muzykę</string>
+    <string name="dl_as_video">Pobierz jako film</string>
+    <string name="no_browser">Nie masz przeglądarki, która otworzy ten link.</string>
+    <string name="perm_net_why">pobieranie filmów, muzyki i tytułów stron</string>
+    <string name="perm_wifi">Wi-Fi</string>
+    <string name="perm_wifi_why">połączenie z komputerem w domowej sieci</string>
+    <string name="perm_files">Pliki i foldery</string>
+    <string name="perm_files_why">pobrane utwory i filmy oraz zrzuty ekranu dla komputera</string>
+    <string name="perm_camera">Aparat</string>
+    <string name="perm_camera_why">skanowanie kodu QR z komputera</string>
+    <string name="perm_bg_why">pobieranie trwa po zamknięciu aplikacji</string>
+    <string name="perm_always">zawsze</string>
+    <string name="perm_granted">przyznane</string>
+    <string name="perm_allow">Zezwól</string>
+    <string name="sync_now">Synchronizuj</string>
+    <string name="sync_ok">Zsynchronizowano z komputerem.</string>
+    <string name="sync_fail">Komputer nie odpowiada. Sprawdź, czy LinkGrabber jest na nim włączony.</string>
+    <string name="sync_old">Zaktualizuj LinkGrabber na komputerze, żeby synchronizować.</string>
+    <string name="ch_link">Połączenie z komputerem</string>
+    <string name="clip_running">Połączono z komputerem – wspólny schowek</string>
+    <string name="clip_in">Zrzut ekranu z komputera jest w schowku</string>
+    <string name="clip_out">Zrzut ekranu wysłany na komputer</string>
+    <string name="clip_share">Wspólny schowek zrzutów ekranu</string>
+    <string name="clip_share_help">Zrzut ekranu zrobiony na komputerze od razu trafia do schowka telefonu (i do folderu Obrazy/LinkGrabber), a zrzut z telefonu – do schowka na komputerze. Działa w domowym Wi-Fi i przez Twój serwer.</string>
+</resources>

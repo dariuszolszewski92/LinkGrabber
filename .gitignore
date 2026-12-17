@@ -1,0 +1,27 @@
+# Dane programu – prywatne, nigdy do repozytorium
+/ustawienia.json
+/lista.json
+/linki.json
+/historia.json
+/obserwowane.json
+/pobrane.txt
+/miniatury/
+/kopie/
+/lib/
+/ffmpeg/
+/instalacja-bibliotek.log
+
+# Python
+__pycache__/
+*.pyc
+
+# Pliki zbudowane – dołączane do wydań (GitHub Releases), nie do repozytorium
+/LinkGrabber.exe
+/instalator/*-Setup.exe
+/android/*.apk
+/android/*.aab
+
+# Klucze podpisu
+*.jks
+*.keystore
+keystore.properties

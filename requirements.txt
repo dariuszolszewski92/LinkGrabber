@@ -1,0 +1,7 @@
+yt-dlp[default]
+Pillow
+sv-ttk
+darkdetect
+pystray
+tkinterdnd2
+paramiko

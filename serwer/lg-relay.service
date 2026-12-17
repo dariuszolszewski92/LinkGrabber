@@ -1,0 +1,25 @@
+[Unit]
+Description=LinkGrabber Relay (linki z telefonu)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=lg-relay
+Group=lg-relay
+Environment=LG_HOST=127.0.0.1 LG_PORT=8787 LG_DATA=/var/lib/lg-relay/lg_relay.json
+ExecStart=/usr/bin/python3 /opt/lg-relay/lg_relay.py
+Restart=on-failure
+RestartSec=3
+
+# zabezpieczenia: usługa widzi tylko swój folder z danymi
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadWritePaths=/var/lib/lg-relay
+StateDirectory=lg-relay
+StateDirectoryMode=0700
+
+[Install]
+WantedBy=multi-user.target

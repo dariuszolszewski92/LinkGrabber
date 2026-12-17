@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LinkGrabber w domowym Wi-Fi działa przez zwykłe HTTP pod adresem IP komputera,
+     którego nie da się przewidzieć – dlatego HTTP jest dozwolone. Serwer pośredniczący używa HTTPS. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
