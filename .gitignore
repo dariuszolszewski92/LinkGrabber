@@ -25,3 +25,11 @@ __pycache__/
 *.jks
 *.keystore
 keystore.properties
+
+# Prywatne skrypty budujące – tylko lokalnie
+/build_exe/
+/instalator/zbuduj_instalator.bat
+/instalator/zbierz_licencje.py
+/instalator/grafika/zrob_grafiki.py
+/android/zbierz_licencje.py
+/docs/WYDANIE.md

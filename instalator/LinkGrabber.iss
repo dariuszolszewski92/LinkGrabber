@@ -1,7 +1,6 @@
 ﻿; Instalator LinkGrabber (wersja .pyw) – Inno Setup 6.7
 ; Wymaga Pythona 3.10+ i FFmpeg: jeśli ich brak, instalator pobiera je z oficjalnych źródeł
 ; (python.org, GitHub/gyan.dev), sprawdza sumy SHA-256 i instaluje. Bez nich instalacja nie ruszy dalej.
-; Budowanie: zbuduj_instalator.bat
 
 #define AppName "LinkGrabber"
 #define AppVersion "1.0.0"

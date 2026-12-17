@@ -224,10 +224,5 @@ z dodatkowym zezwoleniem na łączenie z bibliotekami usług Google Play i ML Ki
 Aplikacja zawiera youtubedl-android (GPL-3.0) z Pythonem i FFmpeg oraz biblioteki AndroidX i Kotlin (Apache-2.0).
 Pełny spis: *Ustawienia → Informacje → Licencje open source* w aplikacji, plik
 [app/src/main/assets/licencje.txt](app/src/main/assets/licencje.txt) i [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
-Po zmianie bibliotek w `app/build.gradle.kts` odśwież spis:
-
-```powershell
-python zbierz_licencje.py
-```
 
 Kod źródłowy: https://github.com/dariuszolszewski92/LinkGrabber

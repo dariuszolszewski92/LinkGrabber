@@ -195,10 +195,5 @@ with an additional permission for linking with the Google Play services and ML K
 The app contains youtubedl-android (GPL-3.0) with Python and FFmpeg, and the AndroidX and Kotlin libraries (Apache-2.0).
 Full list: *Settings → About → Open-source licenses* in the app,
 [app/src/main/assets/licencje.txt](app/src/main/assets/licencje.txt) and [THIRD_PARTY_NOTICES.en.md](../THIRD_PARTY_NOTICES.en.md).
-After changing libraries in `app/build.gradle.kts`, refresh the list:
-
-```powershell
-python zbierz_licencje.py
-```
 
 Source code: https://github.com/dariuszolszewski92/LinkGrabber

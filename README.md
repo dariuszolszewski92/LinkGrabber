@@ -59,11 +59,9 @@ pip install -r requirements.txt
 pythonw LinkGrabber.pyw
 ```
 
-Instalator: [instalator/zbuduj_instalator.bat](instalator/zbuduj_instalator.bat) (wymaga Inno Setup 6.7).
-Skrypt najpierw odświeża spis licencji (`instalator/zbierz_licencje.py`).
+Instalator: skrypt Inno Setup 6.7 [instalator/LinkGrabber.iss](instalator/LinkGrabber.iss).
 
-**Android:** opis w [android/README.md](android/README.md#budowanie-ze-źródeł). Po każdej zmianie bibliotek uruchom
-`python android/zbierz_licencje.py`. Skrypt odświeży spis licencji pokazywany w aplikacji.
+**Android:** opis w [android/README.md](android/README.md#budowanie-ze-źródeł).
 
 ## Licencja
 

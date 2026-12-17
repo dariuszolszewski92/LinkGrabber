@@ -3,15 +3,12 @@
 *Polski · [English](THIRD_PARTY_NOTICES.en.md)*
 
 LinkGrabber korzysta z programów i bibliotek innych autorów. Każdy z nich jest udostępniany na własnej licencji.
-Pełne spisy z tekstami licencji generują skrypty, więc zgadzają się z tym, co faktycznie trafia do użytkownika:
+Pełne spisy z tekstami licencji:
 
-| Aplikacja | Pełny spis | Skrypt | Gdzie widzi go użytkownik |
-|---|---|---|---|
-| Windows | [instalator/licencje.txt](instalator/licencje.txt) | [instalator/zbierz_licencje.py](instalator/zbierz_licencje.py) | ekran licencji w instalatorze, plik `LICENCJE.txt` w folderze programu, przycisk **Licencje** w zakładce *O programie* |
-| Android | [android/app/src/main/assets/licencje.txt](android/app/src/main/assets/licencje.txt) | [android/zbierz_licencje.py](android/zbierz_licencje.py) | *Ustawienia → Informacje → Licencje open source* |
-
-Po każdej zmianie bibliotek uruchom odpowiedni skrypt ponownie. Skrypt dla Androida zatrzyma się, jeśli znajdzie
-bibliotekę o nieznanej licencji.
+| Aplikacja | Pełny spis | Gdzie widzi go użytkownik |
+|---|---|---|
+| Windows | [instalator/licencje.txt](instalator/licencje.txt) | ekran licencji w instalatorze, plik `LICENCJE.txt` w folderze programu, przycisk **Licencje** w zakładce *O programie* |
+| Android | [android/app/src/main/assets/licencje.txt](android/app/src/main/assets/licencje.txt) | *Ustawienia → Informacje → Licencje open source* |
 
 ## Windows
 
